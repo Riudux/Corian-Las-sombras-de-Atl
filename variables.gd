@@ -6,6 +6,7 @@ var conchas_disponibles: int = 5
 var conchas_comidas: int = 0
 var comio_concha: bool = false
 var madre_llamo: bool = false
+var quiere_comer_concha: bool = false
 var escape_desbloqueado: bool = false
 var dialogo_cocina_visto: bool = false
 var dialogo_reclamo_visto: bool = false

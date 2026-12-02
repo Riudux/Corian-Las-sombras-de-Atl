@@ -38,21 +38,21 @@ autowrap = true
 [node name="ContenedorOpciones" type="VBoxContainer" parent="PanelFondo/Contenido"]
 margin_top = 36.0
 margin_right = 36.0
-margin_bottom = 68.0
+margin_bottom = 72.0
 size_flags_horizontal = 3
 size_flags_vertical = 0
 theme = ExtResource( 3 )
 
 [node name="BtnOpcionA" type="Button" parent="PanelFondo/Contenido/ContenedorOpciones"]
 margin_right = 36.0
-margin_bottom = 14.0
+margin_bottom = 16.0
 theme = ExtResource( 3 )
 flat = true
 
 [node name="BtnOpcionB" type="Button" parent="PanelFondo/Contenido/ContenedorOpciones"]
-margin_top = 18.0
+margin_top = 20.0
 margin_right = 36.0
-margin_bottom = 32.0
+margin_bottom = 36.0
 theme = ExtResource( 3 )
 flat = true
 
