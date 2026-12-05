@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 8
+resource_version = 9
 syntax_version = 2
 raw_text = "~ start
-Atl: Quiero una concha... Mamá no se va a enojar, soy su hijo.
-Atl: ¿Qué tiene de malo si desaparece una o dos?"
+Atl: Quiero un tamal... Mamá no se va a enojar, soy su hijo.
+Atl: ¿Qué tiene de malo si desaparece uno o dos?"
 errors = [  ]
 titles = {
 "start": "1"
@@ -24,8 +24,8 @@ lines = {
 "character_replacements": [  ],
 "next_id": "2",
 "replacements": [  ],
-"text": "Quiero una concha... Mamá no se va a enojar, soy su hijo.",
-"translation_key": "Quiero una concha... Mamá no se va a enojar, soy su hijo.",
+"text": "Quiero un tamal... Mamá no se va a enojar, soy su hijo.",
+"translation_key": "Quiero un tamal... Mamá no se va a enojar, soy su hijo.",
 "type": "dialogue"
 },
 "2": {
@@ -33,8 +33,8 @@ lines = {
 "character_replacements": [  ],
 "next_id": "",
 "replacements": [  ],
-"text": "¿Qué tiene de malo si desaparece una o dos?",
-"translation_key": "¿Qué tiene de malo si desaparece una o dos?",
+"text": "¿Qué tiene de malo si desaparece uno o dos?",
+"translation_key": "¿Qué tiene de malo si desaparece uno o dos?",
 "type": "dialogue"
 }
 }

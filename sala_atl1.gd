@@ -12,12 +12,12 @@ func _ready():
 		$YSort/player_atl.position = Vector2(0, 170)
 	
 	yield(get_tree().create_timer(0.3), "timeout")
-	if not variables.comio_concha:
+	if not variables.comio_tamal:
 		# Primera pasada: solo señala hacia la cocina
 		if indicador and punto_cocina:
 			indicador.senalar(punto_cocina.global_position, "Ve a la cocina por aquí")
 	elif not variables.dialogo_reclamo_visto:
-		# Ya se comió la concha: cambia a la urgencia de volver al cuarto
+		# Ya se comió el tamal: cambia a la urgencia de volver al cuarto
 		if indicador and punto_habitacion:
 			indicador.senalar(punto_habitacion.global_position, "¡Corre a tu habitación para esconderte de mamá!!")
 

@@ -8,12 +8,12 @@ func _ready():
 	var barrera = get_node_or_null("PuertaBloqueada/CollisionShape2D")
 	if barrera:
 		# La puerta funciona normalmente al inicio. Se bloquea al volver después de comer.
-		barrera.disabled = not (variables.comio_concha and variables.dialogo_reclamo_visto)
+		barrera.disabled = not (variables.comio_tamal and variables.dialogo_reclamo_visto)
 
-	if variables.comio_concha and not variables.dialogo_reclamo_visto:
+	if variables.comio_tamal and not variables.dialogo_reclamo_visto:
 		yield(get_tree(), "idle_frame")
 		mostrar_reclamo_mama()
-	elif not variables.comio_concha:
+	elif not variables.comio_tamal:
 		# 1. Al iniciar por primera vez, señala la puerta hacia la sala
 		yield(get_tree().create_timer(0.3), "timeout")
 		if indicador and punto_puerta:

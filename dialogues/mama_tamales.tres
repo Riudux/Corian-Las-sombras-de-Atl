@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 8
+resource_version = 9
 syntax_version = 2
 raw_text = "~ start
-Mamá: Atl, cuídame las conchitas. Tengo que salir un momento.
-Mamá: Están contadas, ¿eh? No las toques.
+Mamá: Atl, cuídame los tamales. Tengo que salir un momento.
+Mamá: Están contados, ¿eh? No los toques.
 Mamá: Regreso enseguida."
 errors = [  ]
 titles = {
@@ -25,8 +25,8 @@ lines = {
 "character_replacements": [  ],
 "next_id": "2",
 "replacements": [  ],
-"text": "Atl, cuídame las conchitas. Tengo que salir un momento.",
-"translation_key": "Atl, cuídame las conchitas. Tengo que salir un momento.",
+"text": "Atl, cuídame los tamales. Tengo que salir un momento.",
+"translation_key": "Atl, cuídame los tamales. Tengo que salir un momento.",
 "type": "dialogue"
 },
 "2": {
@@ -34,8 +34,8 @@ lines = {
 "character_replacements": [  ],
 "next_id": "3",
 "replacements": [  ],
-"text": "Están contadas, ¿eh? No las toques.",
-"translation_key": "Están contadas, ¿eh? No las toques.",
+"text": "Están contados, ¿eh? No los toques.",
+"translation_key": "Están contados, ¿eh? No los toques.",
 "type": "dialogue"
 },
 "3": {

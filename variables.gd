@@ -2,15 +2,15 @@ extends Node
 var posicion_entrada = "a"
 
 # Progreso narrativo local del MVP. No depende del backend.
-var conchas_disponibles: int = 5
-var conchas_comidas: int = 0
-var comio_concha: bool = false
+var tamales_disponibles: int = 5
+var tamales_comidos: int = 0
+var comio_tamal: bool = false
 var madre_llamo: bool = false
-var quiere_comer_concha: bool = false
+var quiere_comer_tamal: bool = false
 var escape_desbloqueado: bool = false
 var dialogo_cocina_visto: bool = false
 var dialogo_reclamo_visto: bool = false
-var tentacion_concha_vista: bool = false
+var tentacion_tamal_vista: bool = false
 var tiene_fragmento_templo: bool = false
 var fragmento_incrustado: bool = false
 
@@ -75,14 +75,15 @@ func _process(_delta):
 
 func reiniciar_partida():
 	posicion_entrada = "a"
-	conchas_disponibles = 5
-	conchas_comidas = 0
-	comio_concha = false
+	tamales_disponibles = 5
+	tamales_comidos = 0
+	comio_tamal = false
 	madre_llamo = false
+	quiere_comer_tamal = false
 	escape_desbloqueado = false
 	dialogo_cocina_visto = false
 	dialogo_reclamo_visto = false
-	tentacion_concha_vista = false
+	tentacion_tamal_vista = false
 	tiene_fragmento_templo = false
 	fragmento_incrustado = false
 	fragmentos_obtenidos = 0

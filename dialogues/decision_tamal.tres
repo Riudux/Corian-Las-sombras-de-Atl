@@ -4,15 +4,15 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 12
+resource_version = 13
 syntax_version = 2
 raw_text = "~ start
-¿Te comes la conchita?
-- Comer conchita
-	set quiere_comer_concha = true
-	¡Qué deliciosa!
+¿Te comes el tamal?
+- Comer tamal
+	set quiere_comer_tamal = true
+	¡Qué delicioso!
 	=> END
-- Dejarla
+- Dejarlo
 	=> END"
 errors = [  ]
 titles = {
@@ -28,8 +28,8 @@ lines = {
 "character": "",
 "next_id": "2",
 "replacements": [  ],
-"text": "¿Te comes la conchita?",
-"translation_key": "¿Te comes la conchita?",
+"text": "¿Te comes el tamal?",
+"translation_key": "¿Te comes el tamal?",
 "type": "dialogue"
 },
 "2": {
@@ -37,15 +37,15 @@ lines = {
 "next_id_after": "end!",
 "replacements": [  ],
 "responses": PoolStringArray( "2", "6" ),
-"text": "Comer conchita",
-"translation_key": "Comer conchita",
+"text": "Comer tamal",
+"translation_key": "Comer tamal",
 "type": "response"
 },
 "3": {
 "mutation": {
 "expression": [ {
 "type": "variable",
-"value": "quiere_comer_concha"
+"value": "quiere_comer_tamal"
 }, {
 "type": "assignment",
 "value": "="
@@ -63,8 +63,8 @@ lines = {
 "next_id": "5",
 "parent_id": "2",
 "replacements": [  ],
-"text": "¡Qué deliciosa!",
-"translation_key": "¡Qué deliciosa!",
+"text": "¡Qué delicioso!",
+"translation_key": "¡Qué delicioso!",
 "type": "dialogue"
 },
 "5": {
@@ -76,8 +76,8 @@ lines = {
 "next_id": "7",
 "next_id_after": "end!",
 "replacements": [  ],
-"text": "Dejarla",
-"translation_key": "Dejarla",
+"text": "Dejarlo",
+"translation_key": "Dejarlo",
 "type": "response"
 },
 "7": {

@@ -1,11 +1,11 @@
 extends Area2D
 
-signal solicitada(concha)
+signal solicitada(tamal)
 
-export(String) var texto_burbuja = "Comer conchita"
+export(String) var texto_burbuja = "Comer tamal"
 export(Vector2) var posicion_burbuja = Vector2(-40, -40)
 
-var consumida: bool = false
+var consumido: bool = false
 var burbuja_visual = null
 
 func _ready():
@@ -16,10 +16,10 @@ func _ready():
 	
 	configurar_burbuja()
 	
-	# Las escenas se recargan al cambiar de habitación; conserva las conchas ya comidas.
-	var numero = name.substr(6).to_int()
-	if numero > 0 and numero <= variables.conchas_comidas:
-		consumida = true
+	# Las escenas se recargan al cambiar de habitación; conserva los tamales ya comidos.
+	var numero = name.substr(5).to_int()
+	if numero > 0 and numero <= variables.tamales_comidos:
+		consumido = true
 		visible = false
 		monitoring = false
 		input_pickable = false
@@ -52,7 +52,7 @@ func configurar_burbuja():
 
 
 func _on_mouse_entered():
-	if consumida or DialogueManager.is_dialogue_running:
+	if consumido or DialogueManager.is_dialogue_running:
 		return
 	if burbuja_visual != null:
 		burbuja_visual.visible = true
@@ -64,18 +64,18 @@ func _on_mouse_exited():
 
 
 func _on_input_event(_viewport, event, _shape_idx):
-	if consumida:
+	if consumido:
 		return
 	if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
 		emit_signal("solicitada", self)
 
 
 func consumir():
-	if consumida:
+	if consumido:
 		return
-	consumida = true
+	consumido = true
 	visible = false
 	monitoring = false
-	input_pickable = false # Evita que la burbuja aparezca después de comerla
+	input_pickable = false # Evita que la burbuja aparezca después de comerlo
 	if burbuja_visual != null:
 		burbuja_visual.visible = false
