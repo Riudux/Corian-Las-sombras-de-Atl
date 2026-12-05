@@ -1,28 +1,28 @@
 extends Area2D
 
-signal solicitada(concha)
+signal solicitado(tamal)
 
-var consumida: bool = false
+var consumido: bool = false
 
 func _ready():
 	input_pickable = true
 	connect("input_event", self, "_on_input_event")
-	# Las escenas se recargan al cambiar de habitación; conserva las conchas ya comidas.
-	var numero = name.substr(6).to_int()
-	if numero > 0 and numero <= variables.conchas_comidas:
-		consumida = true
+	# Las escenas se recargan al cambiar de habitación; conserva los tamales ya comidos.
+	var numero = name.replace("Tamal", "").to_int()
+	if numero > 0 and numero <= variables.tamales_comidos:
+		consumido = true
 		visible = false
 		monitoring = false
 
 func _on_input_event(_viewport, event, _shape_idx):
-	if consumida:
+	if consumido:
 		return
 	if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
-		emit_signal("solicitada", self)
+		emit_signal("solicitado", self)
 
 func consumir():
-	if consumida:
+	if consumido:
 		return
-	consumida = true
+	consumido = true
 	visible = false
 	monitoring = false

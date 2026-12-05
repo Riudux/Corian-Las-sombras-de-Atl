@@ -10,17 +10,17 @@ font_data = ExtResource( 4 )
 
 [sub_resource type="StyleBoxTexture" id=1]
 texture = ExtResource( 3 )
-region_rect = Rect2( 7.97998, 136.801, 426.577, 159.778 )
+region_rect = Rect2( 0, 0, 3546, 1184 )
 
 [sub_resource type="StyleBoxTexture" id=2]
 texture = ExtResource( 1 )
-region_rect = Rect2( 14, 148, 407, 149 )
+region_rect = Rect2( 0, 0, 3546, 1184 )
 margin_top = 6.84957
 margin_bottom = 16.8421
 
 [sub_resource type="StyleBoxTexture" id=3]
 texture = ExtResource( 2 )
-region_rect = Rect2( 16.3889, 126.847, 397.229, 176.849 )
+region_rect = Rect2( 0, 0, 3584, 1184 )
 
 [resource]
 Button/colors/font_color = Color( 0.305882, 0.305882, 0.305882, 1 )

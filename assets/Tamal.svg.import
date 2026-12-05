@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/concha_placeholder.svg-688c58bdb23ca706248004332ad01fbb.stex"
+path="res://.import/Tamal.svg-679d58924fe7d8270f7ada6bf3824531.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/concha_placeholder.svg"
-dest_files=[ "res://.import/concha_placeholder.svg-688c58bdb23ca706248004332ad01fbb.stex" ]
+source_file="res://assets/Tamal.svg"
+dest_files=[ "res://.import/Tamal.svg-679d58924fe7d8270f7ada6bf3824531.stex" ]
 
 [params]
 

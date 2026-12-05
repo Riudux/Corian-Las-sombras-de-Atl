@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/piedra.png-d045f735e831e6d4e476aed047859299.stex"
+path="res://.import/Rama.svg-c5f7bdaabcdc771359e3577cad34cee1.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/piedra.png"
-dest_files=[ "res://.import/piedra.png-d045f735e831e6d4e476aed047859299.stex" ]
+source_file="res://assets/Rama.svg"
+dest_files=[ "res://.import/Rama.svg-c5f7bdaabcdc771359e3577cad34cee1.stex" ]
 
 [params]
 

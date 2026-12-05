@@ -3,17 +3,22 @@ extends Node2D
 const LANE_X = [406.0, 512.0, 618.0]
 const PLAYER_Y = 525.0
 const RACCOON_Y = 205.0
+const MAX_VIDAS = 5
 const GOLPES_NECESARIOS = 10
+const VELOCIDAD_ROTACION_MIN = 5.5
+const VELOCIDAD_ROTACION_MAX = 9.5
+const VELOCIDAD_ROTACION_RAMA_ATL = -10.5
 const PERDISTE_SCENE = preload("res://perdiste.tscn")
-const RAMA_TEXTURE = preload("res://assets/rama.png")
-const PIEDRA_TEXTURE = preload("res://assets/piedra.png")
+const RAMA_TEXTURE = preload("res://assets/Rama.svg")
+const PIEDRA_TEXTURE = preload("res://assets/Piedra.svg")
 const VIDA_TEXTURE = preload("res://assets/vida.png")
 const VIDA_PERDIDA_TEXTURE = preload("res://assets/vida_perdida.png")
+const FUENTE_HUD = preload("res://dialogues/PressStart2P-Regular.ttf")
 
 var jugador
 var mapache
 var carril_actual = 1
-var vidas = 5
+var vidas = MAX_VIDAS
 var tiempo = 0.0
 var tiempo_spawn = 0.0
 var tiempo_cambio_mapache = 1.5
@@ -23,10 +28,14 @@ var golpes_mapache = 0
 var tiempo_mapache_golpeado = 0.0
 var estado = "ataque"
 var proyectiles = []
-var etiqueta_vidas
+var etiqueta_vidas_valor
 var etiqueta_estado
 var etiqueta_controles
 var contenedor_vidas
+var barra_vida_mapache
+var estilo_barra_mapache
+var etiqueta_vida_mapache
+var tween_barra_mapache
 var pantalla_perdiste
 var sprite_mapache_normal
 var sprite_mapache_golpeado
@@ -52,29 +61,154 @@ func _ready():
 	sprite_mapache_golpeado.visible = false
 	mapache.add_child(sprite_mapache_golpeado)
 
-	etiqueta_vidas = Label.new()
-	etiqueta_vidas.rect_position = Vector2(28, 22)
-	etiqueta_vidas.add_color_override("font_color", Color(1, 1, 1))
-	add_child(etiqueta_vidas)
+	_construir_interfaz()
+	_actualizar_interfaz()
+	_actualizar_barra_mapache(false)
+	update()
+
+func _crear_fuente(tamano):
+	var fuente = DynamicFont.new()
+	fuente.font_data = FUENTE_HUD
+	fuente.size = tamano
+	fuente.outline_size = 2
+	fuente.outline_color = Color(0.05, 0.05, 0.08, 0.92)
+	return fuente
+
+func _crear_estilo_panel(color_fondo, color_borde, margen_x = 12, margen_y = 8):
+	var estilo = StyleBoxFlat.new()
+	estilo.bg_color = color_fondo
+	estilo.border_color = color_borde
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(8)
+	estilo.content_margin_left = margen_x
+	estilo.content_margin_right = margen_x
+	estilo.content_margin_top = margen_y
+	estilo.content_margin_bottom = margen_y
+	return estilo
+
+func _construir_interfaz():
+	var fuente_titulo = _crear_fuente(11)
+	var fuente_estado = _crear_fuente(11)
+	var fuente_pequena = _crear_fuente(9)
+
+	# Panel superior izquierdo: corazones de Atl (el jugador)
+	var panel_atl = PanelContainer.new()
+	panel_atl.rect_position = Vector2(18, 14)
+	panel_atl.rect_min_size = Vector2(226, 0)
+	panel_atl.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.07, 0.11, 0.17, 0.84), Color(0.38, 0.74, 0.96, 0.92))
+	)
+	add_child(panel_atl)
+
+	var vbox_atl = VBoxContainer.new()
+	vbox_atl.add_constant_override("separation", 6)
+	panel_atl.add_child(vbox_atl)
+
+	var cabecera_atl = HBoxContainer.new()
+	vbox_atl.add_child(cabecera_atl)
+
+	var titulo_atl = Label.new()
+	titulo_atl.text = "ATL (TÚ)"
+	titulo_atl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titulo_atl.add_font_override("font", fuente_titulo)
+	titulo_atl.add_color_override("font_color", Color(0.62, 0.90, 1.0))
+	cabecera_atl.add_child(titulo_atl)
+
+	etiqueta_vidas_valor = Label.new()
+	etiqueta_vidas_valor.align = Label.ALIGN_RIGHT
+	etiqueta_vidas_valor.add_font_override("font", fuente_titulo)
+	etiqueta_vidas_valor.add_color_override("font_color", Color(1, 1, 1))
+	cabecera_atl.add_child(etiqueta_vidas_valor)
+
 	contenedor_vidas = HBoxContainer.new()
-	contenedor_vidas.rect_position = Vector2(28, 48)
 	contenedor_vidas.add_constant_override("separation", 6)
-	add_child(contenedor_vidas)
+	vbox_atl.add_child(contenedor_vidas)
+
+	# Panel superior derecho: barra de vida del Mapache
+	var panel_mapache = PanelContainer.new()
+	panel_mapache.rect_position = Vector2(746, 14)
+	panel_mapache.rect_min_size = Vector2(260, 0)
+	panel_mapache.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.16, 0.08, 0.08, 0.84), Color(0.92, 0.38, 0.28, 0.92))
+	)
+	add_child(panel_mapache)
+
+	var vbox_mapache = VBoxContainer.new()
+	vbox_mapache.add_constant_override("separation", 8)
+	panel_mapache.add_child(vbox_mapache)
+
+	var cabecera_mapache = HBoxContainer.new()
+	vbox_mapache.add_child(cabecera_mapache)
+
+	var titulo_mapache = Label.new()
+	titulo_mapache.text = "MAPACHE"
+	titulo_mapache.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titulo_mapache.add_font_override("font", fuente_titulo)
+	titulo_mapache.add_color_override("font_color", Color(1.0, 0.72, 0.60))
+	cabecera_mapache.add_child(titulo_mapache)
+
+	etiqueta_vida_mapache = Label.new()
+	etiqueta_vida_mapache.align = Label.ALIGN_RIGHT
+	etiqueta_vida_mapache.add_font_override("font", fuente_titulo)
+	etiqueta_vida_mapache.add_color_override("font_color", Color(1, 1, 1))
+	cabecera_mapache.add_child(etiqueta_vida_mapache)
+
+	barra_vida_mapache = ProgressBar.new()
+	barra_vida_mapache.min_value = 0
+	barra_vida_mapache.max_value = GOLPES_NECESARIOS
+	barra_vida_mapache.value = GOLPES_NECESARIOS
+	barra_vida_mapache.step = 0.01
+	barra_vida_mapache.percent_visible = false
+	barra_vida_mapache.rect_min_size = Vector2(236, 22)
+
+	var estilo_fondo_barra = StyleBoxFlat.new()
+	estilo_fondo_barra.bg_color = Color(0.12, 0.08, 0.10, 0.95)
+	estilo_fondo_barra.border_color = Color(0.48, 0.30, 0.28, 0.95)
+	estilo_fondo_barra.set_border_width_all(2)
+	estilo_fondo_barra.set_corner_radius_all(6)
+	barra_vida_mapache.add_stylebox_override("bg", estilo_fondo_barra)
+
+	estilo_barra_mapache = StyleBoxFlat.new()
+	estilo_barra_mapache.bg_color = Color(0.90, 0.28, 0.22)
+	estilo_barra_mapache.set_corner_radius_all(4)
+	estilo_barra_mapache.border_color = Color(1.0, 0.78, 0.62, 0.45)
+	estilo_barra_mapache.border_width_top = 2
+	barra_vida_mapache.add_stylebox_override("fg", estilo_barra_mapache)
+	vbox_mapache.add_child(barra_vida_mapache)
+
+	# Banner superior central: mensaje de estado
+	var panel_estado = PanelContainer.new()
+	panel_estado.rect_position = Vector2(292, 16)
+	panel_estado.rect_min_size = Vector2(440, 38)
+	panel_estado.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.06, 0.06, 0.10, 0.76), Color(0.85, 0.78, 0.58, 0.75), 10, 6)
+	)
+	add_child(panel_estado)
 
 	etiqueta_estado = Label.new()
-	etiqueta_estado.rect_position = Vector2(320, 24)
-	etiqueta_estado.rect_size = Vector2(390, 40)
 	etiqueta_estado.align = Label.ALIGN_CENTER
+	etiqueta_estado.valign = Label.VALIGN_CENTER
+	etiqueta_estado.add_font_override("font", fuente_estado)
 	etiqueta_estado.add_color_override("font_color", Color(1, 1, 1))
-	add_child(etiqueta_estado)
+	panel_estado.add_child(etiqueta_estado)
+
+	# Panel inferior izquierdo: controles (fuera de los carriles)
+	var panel_controles = PanelContainer.new()
+	panel_controles.rect_position = Vector2(18, 534)
+	panel_controles.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.06, 0.06, 0.10, 0.76), Color(0.75, 0.75, 0.80, 0.55), 10, 7)
+	)
+	add_child(panel_controles)
 
 	etiqueta_controles = Label.new()
-	etiqueta_controles.rect_position = Vector2(28, 555)
-	etiqueta_controles.text = "Izquierda/Derecha: cambiar de carril   Espacio: lanzar rama"
-	etiqueta_controles.add_color_override("font_color", Color(1, 1, 1))
-	add_child(etiqueta_controles)
-	_actualizar_interfaz()
-	update()
+	etiqueta_controles.text = "← / → Moverse\nEspacio: Lanzar rama"
+	etiqueta_controles.add_font_override("font", fuente_pequena)
+	etiqueta_controles.add_color_override("font_color", Color(0.95, 0.95, 0.95))
+	panel_controles.add_child(etiqueta_controles)
 
 func _process(delta):
 	tiempo_rama = max(0.0, tiempo_rama - delta)
@@ -121,13 +255,18 @@ func _mover_carril(direccion):
 func _crear_proyectil():
 	var proyectil = Node2D.new()
 	proyectil.position = Vector2(LANE_X[carril_mapache], RACCOON_Y + 55)
+	proyectil.rotation = aleatorio.randf_range(0.0, TAU)
 	proyectil.set_meta("velocidad", aleatorio.randf_range(170.0, 240.0))
 	proyectil.set_meta("direccion", 1)
 	proyectil.set_meta("tipo", aleatorio.randi_range(0, 1))
-	var dibujo = Polygon2D.new()
+	var sentido_rotacion = -1.0 if aleatorio.randi() % 2 == 0 else 1.0
+	proyectil.set_meta(
+		"velocidad_rotacion",
+		aleatorio.randf_range(VELOCIDAD_ROTACION_MIN, VELOCIDAD_ROTACION_MAX) * sentido_rotacion
+	)
 	var sprite = Sprite.new()
 	sprite.texture = PIEDRA_TEXTURE if proyectil.get_meta("tipo") == 0 else RAMA_TEXTURE
-	sprite.scale = Vector2(1.44, 1.44)
+	sprite.scale = Vector2(1.8, 1.8)
 	proyectil.add_child(sprite)
 	add_child(proyectil)
 	proyectiles.append(proyectil)
@@ -138,6 +277,7 @@ func _actualizar_proyectiles(delta):
 			proyectiles.erase(proyectil)
 			continue
 		proyectil.position.y += float(proyectil.get_meta("velocidad")) * delta * float(proyectil.get_meta("direccion"))
+		proyectil.rotation += float(proyectil.get_meta("velocidad_rotacion")) * delta
 		if proyectil.get_meta("direccion") > 0 and estado == "ataque" and proyectil.position.y >= PLAYER_Y - 28:
 			if abs(proyectil.position.x - jugador.position.x) < 38:
 				_recibir_impacto(proyectil)
@@ -157,11 +297,12 @@ func _actualizar_proyectiles(delta):
 func _recibir_impacto(proyectil):
 	proyectil.queue_free()
 	proyectiles.erase(proyectil)
-	vidas -= 1
+	vidas = max(0, vidas - 1)
 	_actualizar_interfaz()
 	if vidas <= 0:
 		estado = "perdido"
-		etiqueta_estado.text = "Atl se perdió..."
+		etiqueta_estado.text = "Atl se quedó sin vidas..."
+		etiqueta_estado.add_color_override("font_color", Color(1.0, 0.55, 0.55))
 		_mostrar_pantalla_perdiste()
 
 func _lanzar_rama():
@@ -170,9 +311,10 @@ func _lanzar_rama():
 	rama.position = Vector2(jugador.position.x, PLAYER_Y - 42)
 	rama.set_meta("velocidad", 260.0)
 	rama.set_meta("direccion", -1)
+	rama.set_meta("velocidad_rotacion", VELOCIDAD_ROTACION_RAMA_ATL)
 	var sprite = Sprite.new()
 	sprite.texture = RAMA_TEXTURE
-	sprite.scale = Vector2(1.44, 1.44)
+	sprite.scale = Vector2(1.8, 1.8)
 	rama.add_child(sprite)
 	add_child(rama)
 	proyectiles.append(rama)
@@ -180,19 +322,24 @@ func _lanzar_rama():
 func _recibir_golpe_mapache(proyectil):
 	proyectil.queue_free()
 	proyectiles.erase(proyectil)
-	golpes_mapache += 1
+	golpes_mapache = min(GOLPES_NECESARIOS, golpes_mapache + 1)
 	sprite_mapache_normal.visible = false
 	sprite_mapache_golpeado.visible = true
 	tiempo_mapache_golpeado = 0.35
-	etiqueta_estado.text = "Golpes al mapache: %d / %d" % [golpes_mapache, GOLPES_NECESARIOS]
+	_actualizar_barra_mapache(true)
 	if golpes_mapache >= GOLPES_NECESARIOS:
 		_completar_minijuego()
+	else:
+		etiqueta_estado.text = "¡Buen tiro!"
+		etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.55))
 
 func _restaurar_mapache_atacando():
 	if estado != "ataque":
 		return
 	sprite_mapache_golpeado.visible = false
 	sprite_mapache_normal.visible = true
+	etiqueta_estado.text = "¡Esquiva y lanza ramas!"
+	etiqueta_estado.add_color_override("font_color", Color(1, 1, 1))
 
 func _completar_minijuego():
 	estado = "completado"
@@ -200,16 +347,17 @@ func _completar_minijuego():
 	sprite_mapache_golpeado.visible = true
 	mapache.get_node("Mapache/AnimationPlayer").stop()
 	etiqueta_estado.text = "¡El mapache soltó el fragmento!"
+	etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.45))
 	etiqueta_controles.text = "Minijuego completado"
 	variables.fragmentos_obtenidos = max(1, variables.fragmentos_obtenidos)
 	set_process(false)
 
 func _actualizar_interfaz():
-	etiqueta_vidas.text = "Vidas: " + str(vidas)
+	etiqueta_vidas_valor.text = "%d/%d" % [vidas, MAX_VIDAS]
 	if contenedor_vidas:
 		for hijo in contenedor_vidas.get_children():
 			hijo.queue_free()
-		for i in range(5):
+		for i in range(MAX_VIDAS):
 			var corazon = TextureRect.new()
 			corazon.texture = VIDA_TEXTURE if i < vidas else VIDA_PERDIDA_TEXTURE
 			corazon.rect_min_size = Vector2(28, 28)
@@ -217,7 +365,29 @@ func _actualizar_interfaz():
 			corazon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			contenedor_vidas.add_child(corazon)
 	if estado == "ataque":
-		etiqueta_estado.text = "Esquiva las piedras y ramas"
+		etiqueta_estado.text = "¡Esquiva y lanza ramas!"
+		etiqueta_estado.add_color_override("font_color", Color(1, 1, 1))
+
+func _actualizar_barra_mapache(animar):
+	var vida_restante = max(0, GOLPES_NECESARIOS - golpes_mapache)
+	etiqueta_vida_mapache.text = "%d/%d" % [vida_restante, GOLPES_NECESARIOS]
+
+	var porcentaje = float(vida_restante) / float(GOLPES_NECESARIOS)
+	if porcentaje > 0.6:
+		estilo_barra_mapache.bg_color = Color(0.30, 0.78, 0.38)
+	elif porcentaje > 0.3:
+		estilo_barra_mapache.bg_color = Color(0.96, 0.68, 0.18)
+	else:
+		estilo_barra_mapache.bg_color = Color(0.92, 0.22, 0.20)
+
+	if animar:
+		if tween_barra_mapache and tween_barra_mapache.is_valid():
+			tween_barra_mapache.kill()
+		tween_barra_mapache = create_tween()
+		tween_barra_mapache.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween_barra_mapache.tween_property(barra_vida_mapache, "value", float(vida_restante), 0.18)
+	else:
+		barra_vida_mapache.value = float(vida_restante)
 
 func _mostrar_pantalla_perdiste():
 	if pantalla_perdiste:

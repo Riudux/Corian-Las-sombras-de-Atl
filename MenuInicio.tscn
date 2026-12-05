@@ -1,12 +1,8 @@
-[gd_scene load_steps=6 format=2]
+[gd_scene load_steps=4 format=2]
 
 [ext_resource path="res://MenuInicio.gd" type="Script" id=1]
-[ext_resource path="res://ui/tema1_interfaz.tres" type="Theme" id=2]
-[ext_resource path="res://ui/tema2_interfaz.tres" type="Theme" id=3]
-[ext_resource path="res://dialogues/PressStart2P-Regular.ttf" type="DynamicFontData" id=4]
-
-[sub_resource type="DynamicFont" id=1]
-font_data = ExtResource( 4 )
+[ext_resource path="res://assets/fondo_menu.png" type="Texture" id=2]
+[ext_resource path="res://ui/tema1_interfaz.tres" type="Theme" id=3]
 
 [node name="MenuInicio" type="Control"]
 anchor_right = 1.0
@@ -23,72 +19,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color( 0.223529, 0.14902, 0.14902, 1 )
 
-[node name="ContenedorPrincipal" type="MarginContainer" parent="CanvasLayer"]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-margin_left = -513.0
-margin_top = -300.0
-margin_right = 511.0
-margin_bottom = 300.0
+[node name="FondoMenu" type="Sprite" parent="CanvasLayer"]
+position = Vector2( 511.108, 299.025 )
+scale = Vector2( 0.373468, 0.393197 )
+texture = ExtResource( 2 )
 
-[node name="ContenidoCenter" type="VBoxContainer" parent="CanvasLayer/ContenedorPrincipal"]
-margin_left = 304.0
-margin_top = 207.0
-margin_right = 720.0
-margin_bottom = 393.0
-size_flags_horizontal = 4
-size_flags_vertical = 4
-size_flags_stretch_ratio = 0.0
-alignment = 1
-
-[node name="Label" type="Label" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter"]
-margin_right = 416.0
-margin_bottom = 35.0
-size_flags_horizontal = 4
-size_flags_vertical = 5
-custom_fonts/font = SubResource( 1 )
-text = "Corian: Las Sombras de Atl
-"
-align = 1
-valign = 1
-uppercase = true
-
-[node name="BotonesContenedor" type="VBoxContainer" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter"]
-margin_left = 56.0
-margin_top = 39.0
-margin_right = 360.0
-margin_bottom = 186.0
-size_flags_horizontal = 4
-custom_constants/separation = 20
-alignment = 1
-
-[node name="BtnJugar" type="Button" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor"]
-margin_right = 304.0
-margin_bottom = 39.6917
-theme = ExtResource( 2 )
-text = " Jugar"
-
-[node name="BtnInstrucciones" type="Button" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor"]
-margin_top = 59.0
-margin_right = 304.0
-margin_bottom = 75.0
+[node name="Button" type="Button" parent="CanvasLayer"]
+margin_left = 827.0
+margin_top = 531.0
+margin_right = 997.0
+margin_bottom = 589.0
 theme = ExtResource( 3 )
-text = "   Instrucciones   "
-
-[node name="BtnCreditos" type="Button" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor"]
-margin_top = 95.0
-margin_right = 304.0
-margin_bottom = 111.0
-theme = ExtResource( 3 )
-text = "Creditos"
-
-[node name="BtnSalir" type="Button" parent="CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor"]
-margin_top = 131.0
-margin_right = 304.0
-margin_bottom = 147.0
-theme = ExtResource( 3 )
-text = "Salir"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

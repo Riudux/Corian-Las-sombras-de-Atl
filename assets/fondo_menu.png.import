@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/rama.png-6bbe2e048a9da8cc7465e0e1139d7c12.stex"
+path="res://.import/fondo_menu.png-851c8eddafd10c8d736e191b82c57eb3.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rama.png"
-dest_files=[ "res://.import/rama.png-6bbe2e048a9da8cc7465e0e1139d7c12.stex" ]
+source_file="res://assets/fondo_menu.png"
+dest_files=[ "res://.import/fondo_menu.png-851c8eddafd10c8d736e191b82c57eb3.stex" ]
 
 [params]
 
