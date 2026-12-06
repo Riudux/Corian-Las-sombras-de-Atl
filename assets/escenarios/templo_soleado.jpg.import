@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/arbol_templo_en_ruinas.png-942e443a6a5709392212d0e6c3ba210d.stex"
+path="res://.import/templo_soleado.jpg-13fe1d9e88140e8a0230518638c31884.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/arbol_templo_en_ruinas.png"
-dest_files=[ "res://.import/arbol_templo_en_ruinas.png-942e443a6a5709392212d0e6c3ba210d.stex" ]
+source_file="res://assets/escenarios/templo_soleado.jpg"
+dest_files=[ "res://.import/templo_soleado.jpg-13fe1d9e88140e8a0230518638c31884.stex" ]
 
 [params]
 

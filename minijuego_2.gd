@@ -1,5 +1,8 @@
 extends Node2D
 
+# Si asignas una textura en el Inspector, reemplaza el fondo ilustrado del manantial.
+export(Texture) var textura_fondo
+
 const LANE_X = [406.0, 512.0, 618.0]
 const PLAYER_Y = 525.0
 const RACCOON_Y = 205.0
@@ -18,10 +21,13 @@ const FUENTE_HUD = preload("res://dialogues/PressStart2P-Regular.ttf")
 
 var sonidos
 var jugador
+var anim_atl
+var tiempo_anim_lateral = 0.0
 var mapache
 var carril_actual = 1
 var vidas = MAX_VIDAS
 var tiempo = 0.0
+var tiempo_visual = 0.0
 var tiempo_spawn = 0.0
 var tiempo_cambio_mapache = 1.5
 var tiempo_rama = 0.0
@@ -59,7 +65,12 @@ func _ready():
 
 	jugador = get_node("player_atl")
 	jugador.puedo_moverme = false
+	jugador.set_physics_process(false)
+	jugador.set_process_unhandled_input(false)
 	jugador.position = Vector2(LANE_X[carril_actual], PLAYER_Y)
+	jugador.scale = Vector2(2.3, 2.3)
+	anim_atl = jugador.get_node_or_null("Sprite/AnimationPlayer")
+	_posar_atl_arriba()
 	mapache = get_node("Mapache")
 	# mapache.tscn fue creado como escena independiente; se centra aquí para
 	# que sus offsets de edición no desplacen el personaje fuera del carril.
@@ -77,6 +88,10 @@ func _ready():
 	sprite_mapache_golpeado.texture = load("res://assets/mapache_golpeado.png")
 	sprite_mapache_golpeado.visible = false
 	mapache.add_child(sprite_mapache_golpeado)
+
+	var fondo_viejo = get_node_or_null("FondoMinijuego2")
+	if fondo_viejo:
+		fondo_viejo.visible = false
 
 	_construir_interfaz()
 	_actualizar_interfaz()
@@ -222,7 +237,7 @@ func _construir_interfaz():
 	add_child(panel_controles)
 
 	etiqueta_controles = Label.new()
-	etiqueta_controles.text = "← / → Moverse\nEspacio: Lanzar rama"
+	etiqueta_controles.text = "← / → o Clic: Carril\nEspacio o Clic: Rama"
 	etiqueta_controles.add_font_override("font", fuente_pequena)
 	etiqueta_controles.add_color_override("font_color", Color(0.95, 0.95, 0.95))
 	panel_controles.add_child(etiqueta_controles)
@@ -263,7 +278,7 @@ func _construir_interfaz():
 	vbox_inicio.add_child(titulo_inicio)
 
 	var texto_reglas = Label.new()
-	texto_reglas.text = "El mapache bloquea el lago lanzando piedras y ramas.\nMuévete entre los 3 carriles con ← / → (o A / D)\npara esquivar y presiona ESPACIO para responder\ncon tus ramas hasta ahuyentarlo."
+	texto_reglas.text = "El mapache bloquea el lago lanzando piedras y ramas.\nMuévete entre los 3 carriles del puente con ← / →, A / D\no haciendo CLIC en un carril para moverte y lanzar ramas\n(también puedes lanzar con ESPACIO) hasta ahuyentarlo."
 	texto_reglas.align = Label.ALIGN_CENTER
 	texto_reglas.autowrap = true
 	texto_reglas.add_font_override("font", _crear_fuente(10))
@@ -287,6 +302,9 @@ func _iniciar_juego():
 	_actualizar_interfaz()
 
 func _process(delta):
+	tiempo_visual += delta
+	update()
+
 	if estado == "esperando":
 		if etiqueta_iniciar:
 			etiqueta_iniciar.modulate.a = 0.55 + 0.45 * abs(sin(OS.get_ticks_msec() * 0.005))
@@ -313,6 +331,10 @@ func _process(delta):
 		return
 
 	tiempo_rama = max(0.0, tiempo_rama - delta)
+	if tiempo_anim_lateral > 0.0:
+		tiempo_anim_lateral = max(0.0, tiempo_anim_lateral - delta)
+		if tiempo_anim_lateral == 0.0:
+			_posar_atl_arriba()
 	if tiempo_mapache_golpeado > 0.0:
 		tiempo_mapache_golpeado -= delta
 		if tiempo_mapache_golpeado <= 0.0 and estado == "ataque":
@@ -334,7 +356,9 @@ func _process(delta):
 		if tiempo_spawn <= 0.0:
 			_crear_proyectil()
 			tiempo_spawn = aleatorio.randf_range(0.65, 1.15)
-	if estado == "ataque" and Input.is_key_pressed(KEY_SPACE) and tiempo_rama <= 0.0:
+	if estado == "ataque" and (Input.is_key_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(BUTTON_LEFT)) and tiempo_rama <= 0.0:
+		if Input.is_mouse_button_pressed(BUTTON_LEFT):
+			_seleccionar_carril_por_x(get_global_mouse_position().x)
 		_lanzar_rama()
 	_actualizar_proyectiles(delta)
 
@@ -370,10 +394,45 @@ func _unhandled_input(event):
 		_mover_carril(-1)
 	elif event.is_action_pressed("ui_right") or (event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_D):
 		_mover_carril(1)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == BUTTON_LEFT:
+		_seleccionar_carril_por_x(get_global_mouse_position().x)
+		if tiempo_rama <= 0.0:
+			_lanzar_rama()
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(BUTTON_LEFT):
+		_seleccionar_carril_por_x(get_global_mouse_position().x)
+
+func _posar_atl_arriba():
+	if anim_atl and anim_atl.has_animation("arriba"):
+		anim_atl.play("arriba")
+		anim_atl.seek(0.0, true)
+		anim_atl.stop(false)
+
+func _animar_paso_lateral(delta_carril):
+	if not anim_atl or delta_carril == 0:
+		return
+	var anim_nombre = "derecha" if delta_carril > 0 else "izquierda"
+	if anim_atl.has_animation(anim_nombre):
+		anim_atl.play(anim_nombre)
+		tiempo_anim_lateral = 0.14
 
 func _mover_carril(direccion):
+	var anterior = carril_actual
 	carril_actual = clamp(carril_actual + direccion, 0, LANE_X.size() - 1)
 	jugador.position.x = LANE_X[carril_actual]
+	_animar_paso_lateral(carril_actual - anterior)
+
+func _seleccionar_carril_por_x(pos_x):
+	var anterior = carril_actual
+	var mejor_carril = 0
+	var menor_dist = abs(pos_x - LANE_X[0])
+	for i in range(1, LANE_X.size()):
+		var dist = abs(pos_x - LANE_X[i])
+		if dist < menor_dist:
+			menor_dist = dist
+			mejor_carril = i
+	carril_actual = mejor_carril
+	jugador.position.x = LANE_X[carril_actual]
+	_animar_paso_lateral(carril_actual - anterior)
 
 func _crear_proyectil():
 	var proyectil = Node2D.new()
@@ -433,6 +492,8 @@ func _recibir_impacto(proyectil):
 
 func _lanzar_rama():
 	tiempo_rama = 0.45
+	tiempo_anim_lateral = 0.0
+	_posar_atl_arriba()
 	sonidos.reproducir_golpe()
 	var rama = Node2D.new()
 	rama.position = Vector2(jugador.position.x, PLAYER_Y - 42)
@@ -592,5 +653,143 @@ func _reintentar_desde_pantalla():
 	get_tree().reload_current_scene()
 
 func _draw():
+	if textura_fondo:
+		draw_texture_rect(textura_fondo, Rect2(0, 0, 1024, 600), false)
+		for x in LANE_X:
+			draw_line(Vector2(x, 165), Vector2(x, 565), Color(1, 1, 1, 0.22), 2.0)
+		return
+
+	# 1. Pradera base de Corian
+	draw_rect(Rect2(0, 0, 1024, 600), Color(0.35, 0.65, 0.32))
+	# Franjas sutiles de pasto más claro
+	draw_rect(Rect2(0, 210, 325, 390), Color(0.38, 0.68, 0.34))
+	draw_rect(Rect2(700, 210, 324, 390), Color(0.38, 0.68, 0.34))
+
+	# 2. Orilla de arena y manantial / lago en la parte superior (detrás del mapache)
+	draw_rect(Rect2(0, 0, 1024, 178), Color(0.74, 0.62, 0.44)) # Orilla arenosa
+	draw_rect(Rect2(0, 0, 1024, 152), Color(0.42, 0.83, 0.90)) # Agua somera
+	draw_rect(Rect2(0, 0, 1024, 134), Color(0.22, 0.68, 0.82)) # Agua profunda del manantial
+
+	# Pequeña cascada / nacimiento de agua al centro superior
+	draw_polygon(
+		PoolVector2Array([Vector2(438, 0), Vector2(586, 0), Vector2(610, 42), Vector2(414, 42)]),
+		PoolColorArray([Color(0.46, 0.48, 0.50)])
+	)
+	draw_rect(Rect2(474, 0, 76, 52), Color(0.62, 0.92, 0.98))
+	draw_rect(Rect2(488, 0, 16, 48), Color(0.86, 0.98, 1.0))
+	draw_rect(Rect2(520, 0, 14, 46), Color(0.86, 0.98, 1.0))
+	# Espuma animada en la base de la cascada
+	var pulso_espuma = sin(tiempo_visual * 4.5) * 4.0
+	draw_circle(Vector2(484, 52), 14.0 + pulso_espuma * 0.4, Color(0.88, 0.98, 1.0, 0.85))
+	draw_circle(Vector2(512, 56), 17.0 - pulso_espuma * 0.3, Color(0.92, 0.99, 1.0, 0.9))
+	draw_circle(Vector2(540, 52), 14.0 + pulso_espuma * 0.4, Color(0.88, 0.98, 1.0, 0.85))
+
+	# Ondas suaves del agua
+	for i in range(6):
+		var ox = 75.0 + i * 165.0 + sin(tiempo_visual * 1.8 + i) * 14.0
+		var oy = 84.0 + (i % 2) * 28.0
+		draw_rect(Rect2(ox, oy, 56, 4), Color(0.68, 0.94, 0.99, 0.65))
+
+	# Piedritas en la orilla del manantial
+	var piedras_orilla = [
+		Vector2(288, 162), Vector2(316, 170), Vector2(708, 166),
+		Vector2(742, 158), Vector2(180, 168), Vector2(856, 168)
+	]
+	for p in piedras_orilla:
+		draw_circle(p, 11.0, Color(0.56, 0.54, 0.50))
+		draw_circle(p + Vector2(-2, -2), 7.0, Color(0.68, 0.66, 0.61))
+
+	# 3. Puente de madera oscura con los 3 carriles bien definidos (X = 406, 512, 618)
+	# Sombra del puente a los costados
+	draw_rect(Rect2(326, 168, 372, 432), Color(0.14, 0.08, 0.04, 0.45))
+	# Vigas/barandales exteriores de madera oscura
+	draw_rect(Rect2(332, 166, 360, 434), Color(0.24, 0.13, 0.06))
+	# Tablero base del puente (marrón madera oscuro)
+	draw_rect(Rect2(346, 170, 332, 430), Color(0.34, 0.19, 0.09))
+
+	# 3 carriles de tablones ligeramente más cálidos para buena lectura
 	for x in LANE_X:
-		draw_line(Vector2(x, 145), Vector2(x, 565), Color(1, 1, 1, 0.18), 2.0)
+		draw_rect(Rect2(x - 40, 174, 80, 426), Color(0.41, 0.24, 0.12))
+
+	# Uniones verticales entre carriles
+	draw_line(Vector2(459, 170), Vector2(459, 600), Color(0.23, 0.13, 0.06), 3.0)
+	draw_line(Vector2(565, 170), Vector2(565, 600), Color(0.23, 0.13, 0.06), 3.0)
+
+	# Tablones horizontales de madera a lo largo del puente
+	var y_tabla = 186.0
+	while y_tabla < 600.0:
+		draw_line(Vector2(346, y_tabla), Vector2(678, y_tabla), Color(0.24, 0.13, 0.06, 0.85), 2.0)
+		draw_line(Vector2(346, y_tabla + 2.0), Vector2(678, y_tabla + 2.0), Color(0.50, 0.31, 0.17, 0.25), 1.0)
+		y_tabla += 26.0
+
+	# Guías sutiles al centro de cada carril
+	for x in LANE_X:
+		draw_line(Vector2(x, 186), Vector2(x, 584), Color(0.95, 0.85, 0.68, 0.18), 2.0)
+
+	# Postes y remaches de los barandales laterales del puente
+	var y_poste = 182.0
+	while y_poste < 595.0:
+		draw_rect(Rect2(330, y_poste, 18, 14), Color(0.32, 0.18, 0.09))
+		draw_rect(Rect2(333, y_poste + 2, 12, 6), Color(0.46, 0.28, 0.14))
+		draw_rect(Rect2(676, y_poste, 18, 14), Color(0.32, 0.18, 0.09))
+		draw_rect(Rect2(679, y_poste + 2, 12, 6), Color(0.46, 0.28, 0.14))
+		y_poste += 76.0
+
+	# 4. Letrerito rústico del mapache junto al lago (referencia del PDF: 3 frutas -> agua)
+	var sx = 698.0
+	var sy = 152.0
+	draw_rect(Rect2(sx + 26, sy + 28, 8, 32), Color(0.42, 0.25, 0.13))
+	draw_rect(Rect2(sx, sy, 62, 32), Color(0.58, 0.38, 0.20))
+	draw_rect(Rect2(sx + 3, sy + 3, 56, 26), Color(0.86, 0.74, 0.54))
+	# Frutitas y gota dibujadas en el letrero
+	draw_circle(Vector2(sx + 13, sy + 16), 4.0, Color(0.90, 0.24, 0.20))
+	draw_circle(Vector2(sx + 23, sy + 16), 4.0, Color(0.90, 0.24, 0.20))
+	draw_line(Vector2(sx + 31, sy + 16), Vector2(sx + 41, sy + 16), Color(0.32, 0.20, 0.10), 2.0)
+	draw_circle(Vector2(sx + 50, sy + 16), 5.0, Color(0.22, 0.70, 0.88))
+
+	# 5. Decoración lateral estilo Corian (casitas de adobe, pinos de Durango y flores)
+	_dibujar_casa_adobe(Vector2(38, 255))
+	_dibujar_casa_adobe(Vector2(852, 265))
+
+	var pinos = [
+		Vector2(240, 265), Vector2(96, 430), Vector2(265, 485),
+		Vector2(768, 275), Vector2(935, 440), Vector2(760, 495)
+	]
+	for pos_p in pinos:
+		_dibujar_pino(pos_p)
+
+	# Flores silvestres a los costados
+	var flores = [
+		[Vector2(175, 360), Color(1.0, 0.86, 0.25)],
+		[Vector2(290, 385), Color(0.96, 0.42, 0.42)],
+		[Vector2(150, 490), Color(1.0, 0.98, 0.90)],
+		[Vector2(825, 380), Color(1.0, 0.86, 0.25)],
+		[Vector2(730, 415), Color(0.96, 0.42, 0.42)],
+		[Vector2(880, 520), Color(1.0, 0.98, 0.90)]
+	]
+	for f in flores:
+		var fp = f[0]
+		draw_circle(fp, 5.0, f[1])
+		draw_circle(fp, 2.0, Color(0.98, 0.64, 0.14))
+
+
+func _dibujar_pino(base):
+	draw_rect(Rect2(base.x - 7, base.y - 24, 14, 30), Color(0.45, 0.28, 0.16))
+	draw_polygon(
+		PoolVector2Array([Vector2(base.x, base.y - 96), Vector2(base.x - 32, base.y - 18), Vector2(base.x + 32, base.y - 18)]),
+		PoolColorArray([Color(0.18, 0.46, 0.24)])
+	)
+	draw_polygon(
+		PoolVector2Array([Vector2(base.x, base.y - 112), Vector2(base.x - 24, base.y - 48), Vector2(base.x + 24, base.y - 48)]),
+		PoolColorArray([Color(0.22, 0.54, 0.28)])
+	)
+
+
+func _dibujar_casa_adobe(pos):
+	draw_rect(Rect2(pos.x, pos.y, 126, 82), Color(0.84, 0.69, 0.52))
+	draw_rect(Rect2(pos.x + 48, pos.y + 38, 28, 44), Color(0.42, 0.25, 0.14)) # Puerta
+	draw_rect(Rect2(pos.x + 14, pos.y + 22, 22, 20), Color(0.28, 0.42, 0.52)) # Ventana
+	draw_polygon(
+		PoolVector2Array([Vector2(pos.x - 12, pos.y + 4), Vector2(pos.x + 63, pos.y - 42), Vector2(pos.x + 138, pos.y + 4)]),
+		PoolColorArray([Color(0.76, 0.58, 0.26)])
+	)

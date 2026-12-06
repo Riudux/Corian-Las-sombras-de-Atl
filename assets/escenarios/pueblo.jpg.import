@@ -2,15 +2,15 @@
 
 importer="texture"
 type="StreamTexture"
-path="res://.import/bosque1.jpg-d627f328757641fc261a7e12f014c398.stex"
+path="res://.import/pueblo.jpg-ccad4418f276ec4559d9d261c08e364d.stex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosque1.jpg"
-dest_files=[ "res://.import/bosque1.jpg-d627f328757641fc261a7e12f014c398.stex" ]
+source_file="res://assets/escenarios/pueblo.jpg"
+dest_files=[ "res://.import/pueblo.jpg-ccad4418f276ec4559d9d261c08e364d.stex" ]
 
 [params]
 
