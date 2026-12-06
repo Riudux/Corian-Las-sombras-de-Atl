@@ -7,10 +7,13 @@ export(Texture) var textura_canasta_tela
 export(Texture) var textura_fruta
 
 const MAX_VIDAS = 3
-const ROBOS_PARA_GANAR = 8
+const ROBOS_PARA_GANAR = 15
+const PROBABILIDAD_ROBO = 0.20 # Con mínimo 1 honesta entre robos, promedia ~1 robo cada 6 canastas
+const MIN_HONESTAS_ENTRE_ROBOS = 1
+const MAX_HONESTAS_SEGUIDAS = 9
 const VELOCIDAD_BASE = 175.0
-const INCREMENTO_VELOCIDAD = 24.0
-const VELOCIDAD_MAX = 390.0
+const INCREMENTO_VELOCIDAD = 50.0
+const VELOCIDAD_MAX = 700.0
 const ESPACIO_CANASTAS = 340.0
 
 const ATL_POS = Vector2(305.0, 405.0)
@@ -41,11 +44,9 @@ var anim_atl
 var mapache
 var sprite_mapache_normal
 var sprite_mapache_golpeado
-var rama_atl
 var capa_efectos
 var alerta_robo
 var fruta_en_mano
-var tween_rama
 var tween_atl_golpe
 
 var tex_canasta_base_activa
@@ -55,7 +56,7 @@ var tex_fruta_activa
 var vidas = MAX_VIDAS
 var robos_detenidos = 0
 var velocidad_actual = VELOCIDAD_BASE
-var estado = "jugando" # jugando, golpe_final, volando, completado, perdido
+var estado = "esperando" # esperando, jugando, golpe_final, volando, completado, perdido
 
 var scroll_fondo = 0.0
 var distancia_hasta_canasta = 120.0
@@ -72,6 +73,7 @@ var canasta_robo_activa = null
 var tiempo_robo_restante = 0.0
 var duracion_robo_actual = 1.25
 var frutas_volando = []
+var ramas_volando = []
 var textos_flotantes = []
 
 var velocidad_vuelo_mapache = Vector2.ZERO
@@ -79,6 +81,8 @@ var pantalla_perdiste
 
 # HUD
 var capa_hud
+var panel_inicio
+var etiqueta_iniciar
 var contenedor_vidas
 var etiqueta_vidas_valor
 var etiqueta_estado
@@ -109,9 +113,10 @@ func _ready():
 	_actualizar_hud()
 	_actualizar_barra_progreso(false)
 
-	# Generamos un par de canastas iniciales visibles en el camino
+	# Generamos un par de canastas iniciales visibles (empezando con entregas honestas)
 	_crear_canasta(820.0, false)
-	_crear_canasta(820.0 + ESPACIO_CANASTAS, true)
+	_crear_canasta(820.0 + ESPACIO_CANASTAS, false)
+	honestas_seguidas = 2
 	distancia_hasta_canasta = ESPACIO_CANASTAS
 	update()
 
@@ -131,17 +136,10 @@ func _configurar_personajes():
 	jugador.z_index = 20
 	anim_atl = jugador.get_node_or_null("Sprite/AnimationPlayer")
 	if anim_atl and anim_atl.has_animation("derecha"):
+		# Pose inicial mirando a la derecha, congelada hasta que el jugador inicie
 		anim_atl.play("derecha")
-
-	# Rama en la mano de Atl para el golpe visual
-	rama_atl = Sprite.new()
-	rama_atl.name = "RamaAtl"
-	rama_atl.texture = RAMA_TEXTURE
-	rama_atl.position = Vector2(14, 2)
-	rama_atl.scale = Vector2(0.65, 0.65)
-	rama_atl.rotation_degrees = -35.0
-	rama_atl.z_index = 22
-	jugador.add_child(rama_atl)
+		anim_atl.seek(0.0, true)
+		anim_atl.stop(false)
 
 	mapache = get_node("Mapache")
 	sprite_mapache_normal = mapache.get_node("Mapache")
@@ -184,6 +182,17 @@ func _configurar_personajes():
 
 
 func _unhandled_input(event):
+	if estado == "esperando":
+		var iniciar = false
+		if event is InputEventKey and event.pressed and not event.echo:
+			iniciar = true
+		elif event is InputEventMouseButton and event.pressed and event.button_index == BUTTON_LEFT:
+			iniciar = true
+		if iniciar:
+			get_tree().set_input_as_handled()
+			_iniciar_juego()
+		return
+
 	if estado != "jugando" and estado != "golpe_final":
 		return
 
@@ -198,9 +207,24 @@ func _unhandled_input(event):
 		_procesar_accion_golpe()
 
 
+func _iniciar_juego():
+	estado = "jugando"
+	if panel_inicio:
+		panel_inicio.visible = false
+	if anim_atl and anim_atl.has_animation("derecha"):
+		anim_atl.play("derecha")
+	sonidos.reproducir_entrega_ok()
+
+
 func _process(delta):
 	_actualizar_frutas_volando(delta)
+	_actualizar_ramas_volando(delta)
 	_actualizar_textos_flotantes(delta)
+
+	if estado == "esperando":
+		if etiqueta_iniciar:
+			etiqueta_iniciar.modulate.a = 0.55 + 0.45 * abs(sin(OS.get_ticks_msec() * 0.005))
+		return
 
 	if estado == "perdido" or estado == "completado":
 		return
@@ -255,7 +279,7 @@ func _process(delta):
 	if canasta_robo_activa != null:
 		tiempo_robo_restante -= delta
 		alerta_robo.visible = true
-		alerta_robo.text = "¡SE LA GUARDA!"
+		alerta_robo.text = "¡ESTÁ ROBANDO!"
 		alerta_robo.rect_position = Vector2(
 			MAPACHE_POS.x - 90,
 			MAPACHE_POS.y - 98 + sin(OS.get_ticks_msec() * 0.025) * 5.0
@@ -292,12 +316,14 @@ func _animar_mapache_perfil(delta, factor_velocidad):
 
 
 func _decidir_si_roba():
-	# Asegura buen ritmo: nunca más de 2 honestas seguidas
-	if honestas_seguidas >= 2:
+	# Al menos 1 entrega honesta tras cada robo y máximo 9 seguidas -> ~1 robo cada 6 canastas aprox.
+	if honestas_seguidas < MIN_HONESTAS_ENTRE_ROBOS:
+		honestas_seguidas += 1
+		return false
+	if honestas_seguidas >= MAX_HONESTAS_SEGUIDAS:
 		honestas_seguidas = 0
 		return true
-	var prob_robo = clamp(0.52 + float(robos_detenidos) * 0.02, 0.52, 0.68)
-	if aleatorio.randf() < prob_robo:
+	if aleatorio.randf() < PROBABILIDAD_ROBO:
 		honestas_seguidas = 0
 		return true
 	honestas_seguidas += 1
@@ -469,8 +495,8 @@ func _ejecutar_golpe_final():
 	sonidos.reproducir_victoria()
 	velocidad_vuelo_mapache = Vector2(460.0, -580.0)
 	_crear_texto_flotante("¡BOOM!", MAPACHE_POS + Vector2(-20, -65), Color(1.0, 0.94, 0.42))
-	_mostrar_mensaje_estado("¡El mapache salió volando! ¡Ganaste el fragmento!", Color(1.0, 0.92, 0.42))
-	etiqueta_controles.text = "¡Pedidos a salvo! Regresando al pueblo..."
+	_mostrar_mensaje_estado("¡El mapache salió volando!", Color(1.0, 0.92, 0.42))
+	etiqueta_controles.text = "¡Pedidos a salvo! Regresa a la tienda..."
 
 	variables.minijuego_1_ganado = true
 	variables.fragmentos_obtenidos = max(1, variables.fragmentos_obtenidos)
@@ -496,18 +522,43 @@ func _golpear_visual_mapache():
 
 
 func _animar_ramazo():
-	if tween_rama and tween_rama.is_valid():
-		tween_rama.kill()
-	tween_rama = create_tween()
-	tween_rama.tween_property(rama_atl, "rotation_degrees", 65.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween_rama.tween_property(rama_atl, "rotation_degrees", -35.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# Lanza una rama rotando desde Atl hacia el mapache
+	var s = Sprite.new()
+	s.texture = RAMA_TEXTURE
+	s.position = ATL_POS + Vector2(28.0, -4.0)
+	s.scale = Vector2(1.5, 1.5)
+	s.z_index = 36
+	add_child(s)
+	ramas_volando.append({
+		"sprite": s,
+		"origen": s.position,
+		"destino": MAPACHE_POS + Vector2(-6.0, -8.0),
+		"t": 0.0,
+		"dur": 0.15
+	})
 
-	# Pequeño impulso hacia adelante de Atl
+	# Pequeño impulso hacia adelante de Atl al lanzar
 	if tween_atl_golpe and tween_atl_golpe.is_valid():
 		tween_atl_golpe.kill()
 	tween_atl_golpe = create_tween()
-	tween_atl_golpe.tween_property(jugador, "position:x", ATL_POS.x + 34.0, 0.07)
+	tween_atl_golpe.tween_property(jugador, "position:x", ATL_POS.x + 22.0, 0.07)
 	tween_atl_golpe.tween_property(jugador, "position:x", ATL_POS.x, 0.14)
+
+
+func _actualizar_ramas_volando(delta):
+	var i = ramas_volando.size() - 1
+	while i >= 0:
+		var r = ramas_volando[i]
+		r["t"] += delta
+		var p = clamp(r["t"] / r["dur"], 0.0, 1.0)
+		var pos = r["origen"].linear_interpolate(r["destino"], p)
+		pos.y -= sin(p * PI) * 26.0
+		r["sprite"].position = pos
+		r["sprite"].rotation += 22.0 * delta
+		if p >= 1.0:
+			r["sprite"].queue_free()
+			ramas_volando.remove(i)
+		i -= 1
 
 
 func _lanzar_fruta_visual(origen, destino, sprite_objetivo, duracion):
@@ -711,6 +762,42 @@ func _construir_interfaz():
 	etiqueta_controles.add_font_override("font", fuente_pequena)
 	etiqueta_controles.add_color_override("font_color", Color(0.84, 0.88, 0.94))
 	vbox_centro.add_child(etiqueta_controles)
+
+	# Panel de instrucciones inicial (mantiene el juego congelado hasta presionar una tecla o clic)
+	panel_inicio = PanelContainer.new()
+	panel_inicio.rect_position = Vector2(182, 168)
+	panel_inicio.rect_min_size = Vector2(660, 0)
+	panel_inicio.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.06, 0.09, 0.14, 0.92), Color(1.0, 0.84, 0.34, 0.95), 22, 18)
+	)
+	capa_hud.add_child(panel_inicio)
+
+	var vbox_inicio = VBoxContainer.new()
+	vbox_inicio.add_constant_override("separation", 14)
+	panel_inicio.add_child(vbox_inicio)
+
+	var titulo_inicio = Label.new()
+	titulo_inicio.text = "¡VIGILA EL REPARTO DE FRUTA!"
+	titulo_inicio.align = Label.ALIGN_CENTER
+	titulo_inicio.add_font_override("font", _crear_fuente(15))
+	titulo_inicio.add_color_override("font_color", Color(1.0, 0.90, 0.42))
+	vbox_inicio.add_child(titulo_inicio)
+
+	var texto_reglas = Label.new()
+	texto_reglas.text = "El mapache está repartiendo fruta\n¡QUE NO SE LA ROBE!\npresiona ESPACIO o CLIC para \n HACER QUE LA DEVUELVA.\n\n¡Cuidado! No lo golpees si NO ESTÁ ROBANDO."
+	texto_reglas.align = Label.ALIGN_CENTER
+	texto_reglas.autowrap = true
+	texto_reglas.add_font_override("font", _crear_fuente(10))
+	texto_reglas.add_color_override("font_color", Color(0.94, 0.96, 1.0))
+	vbox_inicio.add_child(texto_reglas)
+
+	etiqueta_iniciar = Label.new()
+	etiqueta_iniciar.text = "[ Presiona cualquier tecla o clic para empezar ]"
+	etiqueta_iniciar.align = Label.ALIGN_CENTER
+	etiqueta_iniciar.add_font_override("font", _crear_fuente(11))
+	etiqueta_iniciar.add_color_override("font_color", Color(0.55, 0.95, 0.68))
+	vbox_inicio.add_child(etiqueta_iniciar)
 
 
 func _actualizar_hud():

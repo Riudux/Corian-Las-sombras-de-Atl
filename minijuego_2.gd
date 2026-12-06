@@ -9,12 +9,14 @@ const VELOCIDAD_ROTACION_MIN = 5.5
 const VELOCIDAD_ROTACION_MAX = 9.5
 const VELOCIDAD_ROTACION_RAMA_ATL = -10.5
 const PERDISTE_SCENE = preload("res://perdiste.tscn")
+const SONIDOS_SCRIPT = preload("res://SonidosMinijuego.gd")
 const RAMA_TEXTURE = preload("res://assets/Rama.svg")
 const PIEDRA_TEXTURE = preload("res://assets/Piedra.svg")
 const VIDA_TEXTURE = preload("res://assets/vida.png")
 const VIDA_PERDIDA_TEXTURE = preload("res://assets/vida_perdida.png")
 const FUENTE_HUD = preload("res://dialogues/PressStart2P-Regular.ttf")
 
+var sonidos
 var jugador
 var mapache
 var carril_actual = 1
@@ -26,8 +28,14 @@ var tiempo_rama = 0.0
 var carril_mapache = 1
 var golpes_mapache = 0
 var tiempo_mapache_golpeado = 0.0
-var estado = "ataque"
+var estado = "esperando" # esperando, ataque, golpe_final, lanzamiento_final, volando, completado, perdido
 var proyectiles = []
+var rama_final = null
+var velocidad_vuelo_mapache = Vector2.ZERO
+var capa_overlays
+var panel_inicio
+var etiqueta_iniciar
+var alerta_golpe_final
 var etiqueta_vidas_valor
 var etiqueta_estado
 var etiqueta_controles
@@ -43,6 +51,12 @@ var aleatorio = RandomNumberGenerator.new()
 
 func _ready():
 	aleatorio.randomize()
+	variables.ultimo_minijuego = "res://minijuego_2.tscn"
+
+	sonidos = SONIDOS_SCRIPT.new()
+	sonidos.name = "Sonidos"
+	add_child(sonidos)
+
 	jugador = get_node("player_atl")
 	jugador.puedo_moverme = false
 	jugador.position = Vector2(LANE_X[carril_actual], PLAYER_Y)
@@ -54,7 +68,10 @@ func _ready():
 	mapache.get_node("CollisionShape2D").position = Vector2.ZERO
 	mapache.scale = Vector2(0.45, 0.45)
 	mapache.position = Vector2(LANE_X[carril_mapache], RACCOON_Y)
-	mapache.get_node("Mapache/AnimationPlayer").play("mapache_abajo")
+	var anim_mapache = mapache.get_node("Mapache/AnimationPlayer")
+	anim_mapache.play("mapache_abajo")
+	anim_mapache.seek(0.0, true)
+	anim_mapache.stop(false)
 	sprite_mapache_golpeado = Sprite.new()
 	sprite_mapache_golpeado.name = "MapacheGolpeado"
 	sprite_mapache_golpeado.texture = load("res://assets/mapache_golpeado.png")
@@ -210,7 +227,91 @@ func _construir_interfaz():
 	etiqueta_controles.add_color_override("font_color", Color(0.95, 0.95, 0.95))
 	panel_controles.add_child(etiqueta_controles)
 
+	# Capa superior para cartel de inicio y alerta de golpe final
+	capa_overlays = CanvasLayer.new()
+	capa_overlays.layer = 20
+	add_child(capa_overlays)
+
+	alerta_golpe_final = Label.new()
+	alerta_golpe_final.text = "¡GOLPE FINAL!"
+	alerta_golpe_final.align = Label.ALIGN_CENTER
+	alerta_golpe_final.rect_position = Vector2(LANE_X[1] - 110, RACCOON_Y - 102)
+	alerta_golpe_final.rect_size = Vector2(220, 28)
+	alerta_golpe_final.add_font_override("font", _crear_fuente(15))
+	alerta_golpe_final.add_color_override("font_color", Color(1.0, 0.92, 0.32))
+	alerta_golpe_final.visible = false
+	capa_overlays.add_child(alerta_golpe_final)
+
+	panel_inicio = PanelContainer.new()
+	panel_inicio.rect_position = Vector2(182, 168)
+	panel_inicio.rect_min_size = Vector2(660, 0)
+	panel_inicio.add_stylebox_override(
+		"panel",
+		_crear_estilo_panel(Color(0.06, 0.09, 0.14, 0.92), Color(1.0, 0.84, 0.34, 0.95), 22, 18)
+	)
+	capa_overlays.add_child(panel_inicio)
+
+	var vbox_inicio = VBoxContainer.new()
+	vbox_inicio.add_constant_override("separation", 14)
+	panel_inicio.add_child(vbox_inicio)
+
+	var titulo_inicio = Label.new()
+	titulo_inicio.text = "¡DESPEJA EL MANANTIAL!"
+	titulo_inicio.align = Label.ALIGN_CENTER
+	titulo_inicio.add_font_override("font", _crear_fuente(15))
+	titulo_inicio.add_color_override("font_color", Color(1.0, 0.90, 0.42))
+	vbox_inicio.add_child(titulo_inicio)
+
+	var texto_reglas = Label.new()
+	texto_reglas.text = "El mapache bloquea el lago lanzando piedras y ramas.\nMuévete entre los 3 carriles con ← / → (o A / D)\npara esquivar y presiona ESPACIO para responder\ncon tus ramas hasta ahuyentarlo."
+	texto_reglas.align = Label.ALIGN_CENTER
+	texto_reglas.autowrap = true
+	texto_reglas.add_font_override("font", _crear_fuente(10))
+	texto_reglas.add_color_override("font_color", Color(0.94, 0.96, 1.0))
+	vbox_inicio.add_child(texto_reglas)
+
+	etiqueta_iniciar = Label.new()
+	etiqueta_iniciar.text = "[ Presiona cualquier tecla o clic para empezar ]"
+	etiqueta_iniciar.align = Label.ALIGN_CENTER
+	etiqueta_iniciar.add_font_override("font", _crear_fuente(11))
+	etiqueta_iniciar.add_color_override("font_color", Color(0.55, 0.95, 0.68))
+	vbox_inicio.add_child(etiqueta_iniciar)
+
+func _iniciar_juego():
+	estado = "ataque"
+	tiempo_rama = 0.25
+	if panel_inicio:
+		panel_inicio.visible = false
+	mapache.get_node("Mapache/AnimationPlayer").play("mapache_abajo")
+	sonidos.reproducir_entrega_ok()
+	_actualizar_interfaz()
+
 func _process(delta):
+	if estado == "esperando":
+		if etiqueta_iniciar:
+			etiqueta_iniciar.modulate.a = 0.55 + 0.45 * abs(sin(OS.get_ticks_msec() * 0.005))
+		return
+
+	if estado == "golpe_final":
+		if alerta_golpe_final:
+			alerta_golpe_final.visible = true
+			alerta_golpe_final.rect_position = Vector2(
+				LANE_X[1] - 110,
+				RACCOON_Y - 104 + sin(OS.get_ticks_msec() * 0.015) * 6.0
+			)
+		return
+
+	if estado == "lanzamiento_final":
+		_actualizar_rama_final(delta)
+		return
+
+	if estado == "volando":
+		_actualizar_vuelo_mapache(delta)
+		return
+
+	if estado == "perdido" or estado == "completado":
+		return
+
 	tiempo_rama = max(0.0, tiempo_rama - delta)
 	if tiempo_mapache_golpeado > 0.0:
 		tiempo_mapache_golpeado -= delta
@@ -238,14 +339,36 @@ func _process(delta):
 	_actualizar_proyectiles(delta)
 
 func _unhandled_input(event):
+	if estado == "esperando":
+		var iniciar = false
+		if event is InputEventKey and event.pressed and not event.echo:
+			iniciar = true
+		elif event is InputEventMouseButton and event.pressed and event.button_index == BUTTON_LEFT:
+			iniciar = true
+		if iniciar:
+			get_tree().set_input_as_handled()
+			_iniciar_juego()
+		return
+
+	if estado == "golpe_final":
+		var golpe = false
+		if event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_SPACE:
+			golpe = true
+		elif event is InputEventMouseButton and event.pressed and event.button_index == BUTTON_LEFT:
+			golpe = true
+		if golpe:
+			get_tree().set_input_as_handled()
+			_lanzar_golpe_final()
+		return
+
 	if estado == "perdido" and event is InputEventKey and event.pressed and event.scancode == KEY_R:
 		get_tree().reload_current_scene()
 		return
 	if estado != "ataque":
 		return
-	if event.is_action_pressed("ui_left"):
+	if event.is_action_pressed("ui_left") or (event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_A):
 		_mover_carril(-1)
-	elif event.is_action_pressed("ui_right"):
+	elif event.is_action_pressed("ui_right") or (event is InputEventKey and event.pressed and not event.echo and event.scancode == KEY_D):
 		_mover_carril(1)
 
 func _mover_carril(direccion):
@@ -301,12 +424,16 @@ func _recibir_impacto(proyectil):
 	_actualizar_interfaz()
 	if vidas <= 0:
 		estado = "perdido"
+		sonidos.reproducir_derrota()
 		etiqueta_estado.text = "Atl se quedó sin vidas..."
 		etiqueta_estado.add_color_override("font_color", Color(1.0, 0.55, 0.55))
 		_mostrar_pantalla_perdiste()
+	else:
+		sonidos.reproducir_error()
 
 func _lanzar_rama():
 	tiempo_rama = 0.45
+	sonidos.reproducir_golpe()
 	var rama = Node2D.new()
 	rama.position = Vector2(jugador.position.x, PLAYER_Y - 42)
 	rama.set_meta("velocidad", 260.0)
@@ -323,12 +450,13 @@ func _recibir_golpe_mapache(proyectil):
 	proyectil.queue_free()
 	proyectiles.erase(proyectil)
 	golpes_mapache = min(GOLPES_NECESARIOS, golpes_mapache + 1)
+	sonidos.reproducir_acierto()
 	sprite_mapache_normal.visible = false
 	sprite_mapache_golpeado.visible = true
 	tiempo_mapache_golpeado = 0.35
 	_actualizar_barra_mapache(true)
 	if golpes_mapache >= GOLPES_NECESARIOS:
-		_completar_minijuego()
+		_iniciar_golpe_final()
 	else:
 		etiqueta_estado.text = "¡Buen tiro!"
 		etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.55))
@@ -341,16 +469,75 @@ func _restaurar_mapache_atacando():
 	etiqueta_estado.text = "¡Esquiva y lanza ramas!"
 	etiqueta_estado.add_color_override("font_color", Color(1, 1, 1))
 
-func _completar_minijuego():
-	estado = "completado"
+func _limpiar_proyectiles():
+	for p in proyectiles:
+		if is_instance_valid(p):
+			p.queue_free()
+	proyectiles.clear()
+
+func _iniciar_golpe_final():
+	estado = "golpe_final"
+	_limpiar_proyectiles()
 	sprite_mapache_normal.visible = false
 	sprite_mapache_golpeado.visible = true
 	mapache.get_node("Mapache/AnimationPlayer").stop()
-	etiqueta_estado.text = "¡El mapache soltó el fragmento!"
+
+	# Alinea a Atl y al mapache en el carril central para el golpe final (según el PDF)
+	carril_actual = 1
+	carril_mapache = 1
+	var tween_pos = create_tween()
+	tween_pos.set_parallel(true)
+	tween_pos.tween_property(jugador, "position:x", LANE_X[1], 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween_pos.tween_property(mapache, "position:x", LANE_X[1], 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	etiqueta_estado.text = "¡Último golpe! Espacio o Clic"
+	etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.35))
+	etiqueta_controles.text = "Espacio o Clic:\n¡Lanzar al mapache!"
+
+func _lanzar_golpe_final():
+	estado = "lanzamiento_final"
+	if alerta_golpe_final:
+		alerta_golpe_final.visible = false
+	sonidos.reproducir_golpe()
+
+	rama_final = Node2D.new()
+	rama_final.position = Vector2(LANE_X[1], PLAYER_Y - 42)
+	var sprite = Sprite.new()
+	sprite.texture = RAMA_TEXTURE
+	sprite.scale = Vector2(2.3, 2.3)
+	rama_final.add_child(sprite)
+	add_child(rama_final)
+
+func _actualizar_rama_final(delta):
+	if not is_instance_valid(rama_final):
+		_ejecutar_vuelo_mapache()
+		return
+	rama_final.position.y -= 520.0 * delta
+	rama_final.rotation -= 22.0 * delta
+	if rama_final.position.y <= RACCOON_Y + 36:
+		rama_final.queue_free()
+		rama_final = null
+		_ejecutar_vuelo_mapache()
+
+func _ejecutar_vuelo_mapache():
+	estado = "volando"
+	sonidos.reproducir_golpe()
+	sonidos.reproducir_victoria()
+	velocidad_vuelo_mapache = Vector2(360.0, -620.0)
+	etiqueta_estado.text = "¡El mapache salió volando! ¡Lago libre!"
 	etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.45))
-	etiqueta_controles.text = "Minijuego completado"
-	variables.fragmentos_obtenidos = max(1, variables.fragmentos_obtenidos)
-	set_process(false)
+	etiqueta_controles.text = "¡Manantial despejado!\nRegresando al pueblo..."
+	variables.minijuego_2_ganado = true
+
+	yield(get_tree().create_timer(2.5), "timeout")
+	if is_inside_tree():
+		estado = "completado"
+		get_tree().change_scene("res://pueblo.tscn")
+
+func _actualizar_vuelo_mapache(delta):
+	mapache.position += velocidad_vuelo_mapache * delta
+	mapache.rotation += 14.0 * delta
+	mapache.scale = mapache.scale.linear_interpolate(Vector2(0.05, 0.05), delta * 1.4)
 
 func _actualizar_interfaz():
 	etiqueta_vidas_valor.text = "%d/%d" % [vidas, MAX_VIDAS]
@@ -364,7 +551,10 @@ func _actualizar_interfaz():
 			corazon.expand = true
 			corazon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			contenedor_vidas.add_child(corazon)
-	if estado == "ataque":
+	if estado == "esperando":
+		etiqueta_estado.text = "¡Prepárate para esquivar!"
+		etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.55))
+	elif estado == "ataque":
 		etiqueta_estado.text = "¡Esquiva y lanza ramas!"
 		etiqueta_estado.add_color_override("font_color", Color(1, 1, 1))
 
