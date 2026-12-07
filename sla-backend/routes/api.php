@@ -14,6 +14,8 @@ Route::prefix('v1/sincronizacion')->group(function () {
     
     // Flujo de Subida (Push) - El endpoint masivo para recibir todo el progreso offline
     Route::post('/push', [SincronizacionController::class, 'sincronizarDatos']);
+    // Ping en vivo
+    Route::post('/vivo', [SincronizacionController::class, 'respaldoEnVivo']);
 
 });
 

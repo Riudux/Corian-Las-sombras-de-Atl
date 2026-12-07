@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: API SLA Durango - Sincronización Offline-First
+  description: Endpoints para la sincronización offline-first, identidad anónima, respaldo en vivo y métricas públicas del videojuego Corian (Godot 3.5) y panel web (React).
+  version: 1.1.0
+servers:
+  - url: http://localhost/api/v1
+    description: Entorno de Desarrollo Local (Docker/Sail)
+paths:
+  /sincronizacion/catalogos:
+    get:
+      summary: Descargar catálogos (Pull)
+      description: Devuelve los diccionarios estáticos de dilemas y minijuegos para la base de datos local (SQLite).
+      responses:
+        "200":
+          description: Catálogos obtenidos exitosamente.
+          content:
+            application/json:
+              example:
+                dilemas:
+                  - id: 1
+                    codigo: "DIL-001"
+                    descripcion: "Encuentras dinero tirado en el patio de la escuela. ¿Qué haces?"
+                minijuegos:
+                  - id: 1
+                    codigo: "MINI-001"
+
+  /sincronizacion/push:
+    post:
+      summary: Sincronización masiva (Push)
+      description: Recibe el progreso offline de múltiples jugadores y los procesa en una transacción segura.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayloadSincronizacion"
+      responses:
+        "200":
+          description: Sincronización exitosa confirmada por el servidor.
+        "422":
+          description: Error de validación (Unprocessable Entity). Retorna los campos que fallaron en SincronizacionRequest.
+        "500":
+          description: Error crítico en la transacción de PostgreSQL.
+
+  /sincronizacion/vivo:
+    post:
+      summary: Respaldo continuo en vivo (Cloud Save)
+      description: Recibe un ping ligero desde Godot para actualizar o crear el progreso del jugador mediante Upsert.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayloadRespaldoVivo"
+      responses:
+        "200":
+          description: Estado respaldado en la nube exitosamente.
+        "401":
+          description: Acceso denegado. Token de acceso o UUID inválidos.
+        "422":
+          description: Error de validación en el payload enviado.
+
+  /sesiones/generar:
+    post:
+      summary: Generar identidad anónima
+      description: Crea una nueva sesión anónima con UUID v4, token temporal de acceso y código de recuperación de 6 caracteres.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dispositivo:
+                  type: string
+                  example: "Tablet_Tepehuanos_01"
+      responses:
+        "201":
+          description: Identidad anónima generada con éxito.
+
+  /sesiones/validar:
+    post:
+      summary: Validar código de recuperación
+      description: Recupera una sesión anónima existente mediante su código de 6 caracteres y regenera el token temporal.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - codigo_recuperacion
+              properties:
+                codigo_recuperacion:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  example: "IMGOSO"
+      responses:
+        "200":
+          description: Sesión recuperada exitosamente con nuevo token.
+        "404":
+          description: Código de recuperación inválido o expirado.
+        "422":
+          description: El código no cumple con la longitud de 6 caracteres.
+
+  /metricas/publicas/resumen:
+    get:
+      summary: Obtener resumen de métricas públicas
+      description: Retorna estadísticas globales agregadas y anónimas sobre tiempos de sesión, niveles y decisiones éticas.
+      responses:
+        "200":
+          description: Resumen estadístico generado correctamente.
+
+components:
+  schemas:
+    PayloadSincronizacion:
+      type: object
+      required:
+        - jugadores
+      properties:
+        jugadores:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - token_acceso
+            properties:
+              id:
+                type: string
+                format: uuid
+              token_acceso:
+                type: string
+              dispositivo:
+                type: string
+              ultimo_acceso:
+                type: string
+                format: date-time
+              decisiones:
+                type: array
+                items:
+                  type: object
+              minijuegos:
+                type: array
+                items:
+                  type: object
+              progreso:
+                type: object
+              metricas:
+                type: object
+
+    PayloadRespaldoVivo:
+      type: object
+      required:
+        - jugador_id
+        - token_acceso
+        - nivel_actual
+        - puntaje_total
+      properties:
+        jugador_id:
+          type: string
+          format: uuid
+          example: "01a16521-b6bd-72a8-ae15-466cf45249ff"
+        token_acceso:
+          type: string
+          example: "7155229cde8898d39759d5bc2be39ca4"
+        nivel_actual:
+          type: integer
+          minimum: 0
+          example: 3
+        puntaje_total:
+          type: integer
+          minimum: 0
+          example: 4500
+        estado_json:
+          type: string
+          nullable: true
+          example: '{"posicion_x": 150, "posicion_y": 220}'

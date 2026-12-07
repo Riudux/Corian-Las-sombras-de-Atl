@@ -116,4 +116,46 @@ class SincronizacionController extends Controller
             return response()->json(['mensaje' => 'Error crítico en la sincronización', 'error' => $e->getMessage()], 500);
         }
     }
+
+
+    /**
+     * Endpoint de ping ligero para respaldar el estado en vivo desde Godot.
+     */
+    public function respaldoEnVivo(Request $request)
+    {
+        // 1. Validación estricta y rápida
+        $validated = $request->validate([
+            'jugador_id' => 'required|uuid',
+            'token_acceso' => 'required|string',
+            'nivel_actual' => 'required|integer|min:0',
+            'puntaje_total' => 'required|integer|min:0',
+            'estado_json' => 'nullable|json'
+        ]);
+
+        // 2. Verificación de identidad cruzada (Autenticación ligera)
+        $sesion = \App\Models\JugadorSesion::where('id', $validated['jugador_id'])
+            ->where('token_acceso', $validated['token_acceso'])
+            ->first();
+
+        if (!$sesion) {
+            return response()->json(['mensaje' => 'Acceso denegado. Token o UUID inválidos.'], 401);
+        }
+
+        // 3. Upsert: Actualiza el progreso actual o lo crea si es la primera vez
+        // NOTA: Verifica que tu modelo se llame ProgresoJugador. Si se llama ProgresoSesion u otro, cámbialo aquí.
+        \App\Models\ProgresoJuego::updateOrCreate(
+    ['jugador_id' => $sesion->id],
+    [
+        'nivel_actual' => $validated['nivel_actual'],
+        'puntaje_total' => $validated['puntaje_total'],
+        'estado_json' => $validated['estado_json'] ?? '{}',
+        'sincronizado_en' => now(),
+    ]
+);
+        
+        // Actualizamos la estampa de última conexión de la sesión
+        $sesion->update(['ultimo_acceso' => now()]);
+
+        return response()->json(['mensaje' => 'Estado respaldado en la nube exitosamente.'], 200);
+    }
 }
