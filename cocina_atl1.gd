@@ -5,6 +5,7 @@ const DIALOGO_MAMA_TAMALES = preload("res://dialogues/mama_tamales.tres")
 const DIALOGO_TENTACION_TAMAL = preload("res://dialogues/tentacion_tamal.tres")
 const DIALOGO_DECISION_TAMAL = preload("res://dialogues/decision_tamal.tres")
 const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
+const MAMA_SCENE = preload("res://mama.tscn")
 
 onready var indicador = get_node_or_null("IndicadorObjetivo")
 onready var punto_tamal = get_node_or_null("PuntoTamal")
@@ -46,8 +47,35 @@ func mostrar_dialogo_inicial():
 	if jugador:
 		jugador.puedo_moverme = false
 
+	# Mamá aparece junto a los tamales mientras le da las indicaciones a Atl
+	var mama = MAMA_SCENE.instance()
+	mama.name = "MamaCocina"
+	mama.position = Vector2(355, 420)
+	mama.scale = Vector2(0.7, 0.7)
+	var ysort = get_node_or_null("YSort")
+	if ysort:
+		ysort.add_child(mama)
+	else:
+		add_child(mama)
+	mama.desactivar_colision()
+	mama.mirar("arriba")
+
 	DialogueManager.show_example_dialogue_balloon("start", DIALOGO_MAMA_TAMALES)
 	yield(DialogueManager, "dialogue_finished")
+
+	# Al terminar el diálogo, mamá sale caminando hacia la parte de abajo de la cocina y se desvanece
+	if is_instance_valid(mama):
+		mama.caminar_hasta(Vector2(514, 420), 155.0)
+		yield(mama, "llego_destino")
+	if is_instance_valid(mama):
+		mama.caminar_hasta(Vector2(514, 585), 165.0)
+		yield(mama, "llego_destino")
+	if is_instance_valid(mama):
+		var tw = get_tree().create_tween()
+		tw.tween_property(mama, "modulate:a", 0.0, 0.3)
+		yield(tw, "finished")
+		if is_instance_valid(mama):
+			mama.queue_free()
 
 	variables.dialogo_cocina_visto = true
 	puede_salir = true

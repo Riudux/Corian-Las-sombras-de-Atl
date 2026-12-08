@@ -1,0 +1,98 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Charra Pinta: ¡Muchas gracias, Atl! Todos recuperamos nuestras frutas.
+Tortuga: Qué bonito gesto compartir también con el mapache... así nadie se queda sin comer.
+Tepache: Cuando actuamos con justicia y generosidad, todo Corian sonríe.
+
+~ regalo
+Mapache: ...
+Atl: ¿Eh? ¿Quieres darme esto?
+Atl: ¡Es el último fragmento de la estrella! ¡Muchas gracias, amigo!
+Atl: Con esto podré completar el altar del templo y volver a casa."
+errors = [  ]
+titles = {
+"regalo": "6",
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Muchas gracias, Atl! Todos recuperamos nuestras frutas.",
+"translation_key": "¡Muchas gracias, Atl! Todos recuperamos nuestras frutas.",
+"type": "dialogue"
+},
+"2": {
+"character": "Tortuga",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Qué bonito gesto compartir también con el mapache... así nadie se queda sin comer.",
+"translation_key": "Qué bonito gesto compartir también con el mapache... así nadie se queda sin comer.",
+"type": "dialogue"
+},
+"3": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Cuando actuamos con justicia y generosidad, todo Corian sonríe.",
+"translation_key": "Cuando actuamos con justicia y generosidad, todo Corian sonríe.",
+"type": "dialogue"
+},
+"5": {
+"next_id": "6",
+"text": "regalo",
+"type": "title"
+},
+"6": {
+"character": "Mapache",
+"character_replacements": [  ],
+"next_id": "7",
+"replacements": [  ],
+"text": "...",
+"translation_key": "...",
+"type": "dialogue"
+},
+"7": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "8",
+"replacements": [  ],
+"text": "¿Eh? ¿Quieres darme esto?",
+"translation_key": "¿Eh? ¿Quieres darme esto?",
+"type": "dialogue"
+},
+"8": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "9",
+"replacements": [  ],
+"text": "¡Es el último fragmento de la estrella! ¡Muchas gracias, amigo!",
+"translation_key": "¡Es el último fragmento de la estrella! ¡Muchas gracias, amigo!",
+"type": "dialogue"
+},
+"9": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Con esto podré completar el altar del templo y volver a casa.",
+"translation_key": "Con esto podré completar el altar del templo y volver a casa.",
+"type": "dialogue"
+}
+}

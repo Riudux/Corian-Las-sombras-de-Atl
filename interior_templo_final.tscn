@@ -1,7 +1,6 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://assets/escenarios/templo_interior.jpeg" type="Texture" id=1]
-[ext_resource path="res://assets/estrella_fragmento1.png" type="Texture" id=2]
 [ext_resource path="res://interior_templo_final.gd" type="Script" id=3]
 [ext_resource path="res://player_atl.tscn" type="PackedScene" id=4]
 
@@ -47,10 +46,6 @@ shape = SubResource( 1 )
 position = Vector2( 509, 300 )
 collision_layer = 4
 collision_mask = 2
-
-[node name="FragmentoBase" type="Sprite" parent="CentroTemplo"]
-scale = Vector2( 0.65, 0.65 )
-texture = ExtResource( 2 )
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CentroTemplo"]
 shape = SubResource( 2 )

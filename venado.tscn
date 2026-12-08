@@ -25,7 +25,7 @@ loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
@@ -42,7 +42,7 @@ loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
@@ -52,14 +52,14 @@ tracks/0/keys = {
 "values": [ 4, 7 ]
 }
 
-[sub_resource type="Animation" id=5]
-resource_name = "venado_izquierda"
-length = 0.6
+[sub_resource type="Animation" id=6]
+resource_name = "venado_derecha"
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
@@ -69,14 +69,14 @@ tracks/0/keys = {
 "values": [ 12, 15 ]
 }
 
-[sub_resource type="Animation" id=6]
-resource_name = "venado_derecha"
-length = 0.6
+[sub_resource type="Animation" id=5]
+resource_name = "venado_izquierda"
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {

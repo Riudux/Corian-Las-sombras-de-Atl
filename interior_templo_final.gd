@@ -1,9 +1,17 @@
 extends Node2D
 
 const ESCENA_EXTERIOR = "res://templo_en_ruinas_soleado.tscn"
-const ESCENA_MENU = "res://MenuInicio.tscn"
+const ESCENA_PORTAL_LLUVIA = "res://templo_en_ruinas.tscn"
 const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
 const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
+const DIALOGO_PORTAL = preload("res://dialogues/portal_regreso.tres")
+const TEXTURAS_FRAGMENTOS = [
+	preload("res://assets/estrella_fragmento1.png"),
+	preload("res://assets/estrella_fragmento2.png"),
+	preload("res://assets/estrella_fragmento3.png"),
+	preload("res://assets/estrella_fragmento4.png")
+]
+const ESCALA_MEDALLON = 0.85
 
 var jugador = null
 var altar = null
@@ -13,7 +21,7 @@ var etiqueta_mensaje = null
 var salida_lista = false
 var cambiando_escena = false
 var final_activado = false
-var gemas_dibujadas = 0
+var fragmentos_dibujados = 0
 
 func _ready():
 	jugador = find_node("player_atl", true, false)
@@ -108,6 +116,11 @@ func _colocar_fragmentos_en_altar():
 		variables.fragmentos_colocados = min(3, variables.fragmentos_obtenidos)
 		_actualizar_visual_altar()
 		_actualizar_indicador()
+		if variables and variables.sonidos_ui:
+			if variables.fragmentos_colocados >= 3:
+				variables.sonidos_ui.reproducir_templo_completo()
+			else:
+				variables.sonidos_ui.reproducir_fragmento_encajado()
 		if variables.fragmentos_colocados < 3:
 			etiqueta_mensaje.text = "¡Colocaste el fragmento en el centro!\nPuedes salir del templo para continuar tu aventura."
 
@@ -120,29 +133,71 @@ func _colocar_fragmentos_en_altar():
 func _actualizar_visual_altar():
 	if not altar:
 		return
-	var posiciones = [Vector2(-28, 6), Vector2(0, -18), Vector2(28, 6)]
+	var s = ESCALA_MEDALLON
+	# Los 4 cuadrantes de la estrella (fragmento 1 ya estaba colocado al entrar a Corian)
+	var posiciones = [
+		Vector2(-24.0 * s, -23.5 * s),
+		Vector2(24.0 * s, -23.5 * s),
+		Vector2(-24.0 * s, 23.5 * s),
+		Vector2(24.5 * s, 23.5 * s)
+	]
 
-	# Dibuja solo los fragmentos colocados que aún no aparecen en el centro
-	while gemas_dibujadas < variables.fragmentos_colocados and gemas_dibujadas < 3:
-		var gema = Polygon2D.new()
-		gema.polygon = PoolVector2Array([
-			Vector2(0, -16), Vector2(13, 0), Vector2(0, 16), Vector2(-13, 0)
-		])
-		gema.color = Color(0.2, 0.95, 1.0)
-		gema.position = posiciones[gemas_dibujadas]
-		altar.add_child(gema)
-		gemas_dibujadas += 1
+	# Total visible: fragmento 1 (base) + fragmentos adicionales colocados (1..3)
+	var total_visible = min(4, 1 + variables.fragmentos_colocados)
+	while fragmentos_dibujados < total_visible:
+		var sprite = Sprite.new()
+		sprite.name = "FragmentoEstrella_%d" % (fragmentos_dibujados + 1)
+		sprite.texture = TEXTURAS_FRAGMENTOS[fragmentos_dibujados]
+		sprite.position = posiciones[fragmentos_dibujados]
+		sprite.scale = Vector2(s, s)
+		altar.add_child(sprite)
+
+		# Animación suave de brillo al colocar un fragmento nuevo
+		if fragmentos_dibujados > 0 and fragmentos_dibujados == total_visible - 1:
+			sprite.modulate = Color(1.8, 1.8, 1.3, 0.0)
+			var tween = get_tree().create_tween()
+			tween.tween_property(sprite, "modulate", Color(1.1, 1.1, 1.0, 1.0), 0.45)\
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+		fragmentos_dibujados += 1
 
 
 func _activar_final():
 	if final_activado:
 		return
 	final_activado = true
+	variables.portal_completado = true
 
+	if indicador:
+		indicador.ocultar()
 	if jugador and "puedo_moverme" in jugador:
 		jugador.puedo_moverme = false
 
-	etiqueta_mensaje.text = "¡Has colocado los 3 fragmentos y restaurado el Templo de Corian!\n¡Gracias por jugar!"
+	etiqueta_mensaje.text = "¡La Estrella de Corian está completa!"
 
-	yield(get_tree().create_timer(4.5), "timeout")
-	get_tree().change_scene(ESCENA_MENU)
+	# Destello mágico del portal
+	var fondo = get_node_or_null("InteriorTemplo")
+	if fondo:
+		var tw = get_tree().create_tween()
+		tw.tween_property(fondo, "modulate", Color(1.75, 1.85, 1.45, 1.0), 0.65).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(fondo, "modulate", Color(1.15, 1.2, 1.1, 1.0), 0.65).set_trans(Tween.TRANS_SINE)
+		yield(tw, "finished")
+
+	DialogueManager.show_example_dialogue_balloon("start", DIALOGO_PORTAL)
+	yield(DialogueManager, "dialogue_finished")
+
+	# Transición luminosa a través del portal hacia el templo lluvioso
+	var capa = CanvasLayer.new()
+	capa.layer = 130
+	var flash = ColorRect.new()
+	flash.anchor_right = 1.0
+	flash.anchor_bottom = 1.0
+	flash.color = Color(0.92, 0.98, 1.0, 0.0)
+	capa.add_child(flash)
+	add_child(capa)
+
+	var tw_portal = get_tree().create_tween()
+	tw_portal.tween_property(flash, "color:a", 1.0, 0.75).set_trans(Tween.TRANS_SINE)
+	yield(tw_portal, "finished")
+
+	get_tree().change_scene(ESCENA_PORTAL_LLUVIA)

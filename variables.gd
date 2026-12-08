@@ -26,12 +26,15 @@ var hablo_con_tepache: bool = false
 var dialogo_charra_victoria_visto: bool = false
 var dialogo_tepache_lago_visto: bool = false
 var dialogo_tepache_victoria_visto: bool = false
+var evento_minijuego_3_visto: bool = false
+var portal_completado: bool = false
 var minijuego_1_ganado: bool = false
 var minijuego_2_ganado: bool = false
 var minijuego_3_ganado: bool = false
 
 # Para que perdiste.tscn sepa exactamente qué minijuego recargar
 var ultimo_minijuego: String = ""
+var sonido_habilitado: bool = true
 
 const SONIDOS_UI_SCRIPT = preload("res://SonidosUI.gd")
 
@@ -53,6 +56,8 @@ func _ready():
 	sonidos_ui = SONIDOS_UI_SCRIPT.new()
 	sonidos_ui.name = "SonidosUI"
 	add_child(sonidos_ui)
+
+	set_sonido_habilitado(sonido_habilitado)
 	# Capa superior para que se vea encima de cualquier escena o minijuego
 	hud_layer = CanvasLayer.new()
 	hud_layer.layer = 100
@@ -126,7 +131,7 @@ func _obtener_escena_actual() -> String:
 
 
 func _obtener_mision_por_estado(escena_id: String) -> String:
-	if escena_id == "" or "menu" in escena_id or "minijuego" in escena_id or "perdiste" in escena_id or "example" in escena_id:
+	if escena_id == "" or "menu" in escena_id or "minijuego" in escena_id or "perdiste" in escena_id or "example" in escena_id or "pantalla_final" in escena_id:
 		return ""
 
 	if escena_id in ["habitacion_atl1", "sala_atl1", "cocina_atl1"]:
@@ -143,9 +148,13 @@ func _obtener_mision_por_estado(escena_id: String) -> String:
 		return "Escapa de casa"
 
 	if escena_id in ["parte_trasera", "bosque"]:
+		if portal_completado and escena_id == "bosque":
+			return "Habla con tu mamá"
 		return "Aléjate hacia el bosque"
 
 	if escena_id == "templo_en_ruinas":
+		if portal_completado:
+			return "Baja al bosque a buscar a mamá"
 		return "Refúgiate en el templo"
 
 	if escena_id == "interior_templo":
@@ -166,6 +175,8 @@ func _obtener_mision_por_estado(escena_id: String) -> String:
 			return "Ayuda a Tepache en el lago"
 		if minijuego_2_ganado and not dialogo_tepache_victoria_visto:
 			return ""
+		if fragmentos_colocados >= 2 and not minijuego_3_ganado:
+			return "Ve al pueblo, algo ocurre"
 		if fragmentos_colocados < 3:
 			return "Explora el pueblo"
 		return ""
@@ -182,6 +193,8 @@ func _obtener_mision_por_estado(escena_id: String) -> String:
 	if escena_id == "pueblo":
 		if fragmentos_obtenidos > fragmentos_colocados:
 			return "Lleva el fragmento al templo"
+		if fragmentos_colocados >= 2 and not minijuego_3_ganado:
+			return "Persigue al mapache"
 		if fragmentos_colocados >= 1 and not minijuego_2_ganado:
 			return "Habla con Tepache cerca del templo"
 		if fragmentos_colocados < 3:
@@ -233,6 +246,13 @@ func _process(_delta):
 	_actualizar_burbuja_mision(escena_id)
 
 
+func set_sonido_habilitado(habilitado: bool):
+	sonido_habilitado = habilitado
+	var master_idx = AudioServer.get_bus_index("Master")
+	if master_idx >= 0:
+		AudioServer.set_bus_mute(master_idx, not sonido_habilitado)
+
+
 func reiniciar_partida():
 	posicion_entrada = "a"
 	tamales_disponibles = 5
@@ -255,6 +275,8 @@ func reiniciar_partida():
 	dialogo_charra_victoria_visto = false
 	dialogo_tepache_lago_visto = false
 	dialogo_tepache_victoria_visto = false
+	evento_minijuego_3_visto = false
+	portal_completado = false
 	minijuego_1_ganado = false
 	minijuego_2_ganado = false
 	minijuego_3_ganado = false

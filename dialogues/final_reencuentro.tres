@@ -1,0 +1,80 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Mamá: ¡Atl! ¡Hijo, por fin te encuentro! Estaba muy preocupada por ti...
+Atl: Mamá, perdóname... no debí tomar los tamales sin permiso ni salir corriendo.
+Atl: Pensé que por faltar solo uno no pasaría nada, pero aprendí que hasta las acciones más pequeñas dejan una gran sombra.
+Atl: Cuando alguien se aprovecha de los demás todos salimos perdiendo, y cuando somos honestos y compartimos, todos estamos mejor.
+Mamá: Me llena de orgullo escucharte decir eso, Atl. Lo más importante es que aprendiste la lección y estás a salvo.
+Mamá: Vamos juntos de regreso a casa."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Mamá",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Atl! ¡Hijo, por fin te encuentro! Estaba muy preocupada por ti...",
+"translation_key": "¡Atl! ¡Hijo, por fin te encuentro! Estaba muy preocupada por ti...",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Mamá, perdóname... no debí tomar los tamales sin permiso ni salir corriendo.",
+"translation_key": "Mamá, perdóname... no debí tomar los tamales sin permiso ni salir corriendo.",
+"type": "dialogue"
+},
+"3": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "Pensé que por faltar solo uno no pasaría nada, pero aprendí que hasta las acciones más pequeñas dejan una gran sombra.",
+"translation_key": "Pensé que por faltar solo uno no pasaría nada, pero aprendí que hasta las acciones más pequeñas dejan una gran sombra.",
+"type": "dialogue"
+},
+"4": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "5",
+"replacements": [  ],
+"text": "Cuando alguien se aprovecha de los demás todos salimos perdiendo, y cuando somos honestos y compartimos, todos estamos mejor.",
+"translation_key": "Cuando alguien se aprovecha de los demás todos salimos perdiendo, y cuando somos honestos y compartimos, todos estamos mejor.",
+"type": "dialogue"
+},
+"5": {
+"character": "Mamá",
+"character_replacements": [  ],
+"next_id": "6",
+"replacements": [  ],
+"text": "Me llena de orgullo escucharte decir eso, Atl. Lo más importante es que aprendiste la lección y estás a salvo.",
+"translation_key": "Me llena de orgullo escucharte decir eso, Atl. Lo más importante es que aprendiste la lección y estás a salvo.",
+"type": "dialogue"
+},
+"6": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Vamos juntos de regreso a casa.",
+"translation_key": "Vamos juntos de regreso a casa.",
+"type": "dialogue"
+}
+}

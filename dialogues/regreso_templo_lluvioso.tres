@@ -1,0 +1,40 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Atl: ¡Está lloviendo otra vez... y el templo volvió a estar en ruinas!
+Atl: ¡Volví a mi tiempo! Tengo que bajar al bosque a buscar a mamá."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Está lloviendo otra vez... y el templo volvió a estar en ruinas!",
+"translation_key": "¡Está lloviendo otra vez... y el templo volvió a estar en ruinas!",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "¡Volví a mi tiempo! Tengo que bajar al bosque a buscar a mamá.",
+"translation_key": "¡Volví a mi tiempo! Tengo que bajar al bosque a buscar a mamá.",
+"type": "dialogue"
+}
+}

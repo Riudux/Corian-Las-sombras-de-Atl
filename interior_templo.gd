@@ -27,7 +27,7 @@ func _ready():
 
 	if variables.fragmento_incrustado:
 		salida_bloqueada.disabled = true
-		fragmento.global_position = centro.global_position
+		fragmento.global_position = centro.global_position + Vector2(-20.4, -20.0)
 		fragmento.modulate = Color(1.25, 1.25, 1.0, 1.0)
 		fragmento.input_pickable = false
 		fragmento.monitoring = false
@@ -118,7 +118,7 @@ func _activar_fragmento_magico():
 
 func _animar_fragmento_al_centro():
 	var pos_elevada = fragmento.global_position + Vector2(0, -45)
-	var pos_destino = centro.global_position
+	var pos_destino = centro.global_position + Vector2(-20.4, -20.0)
 
 	# 1. El fragmento se eleva brillando como si cobrara vida
 	var tween_subir = get_tree().create_tween().set_parallel(true)
@@ -139,9 +139,11 @@ func _animar_fragmento_al_centro():
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	yield(tween_vuelo, "finished")
 
-	# 3. Encaja en el altar con destello mágico
+	# 3. Encaja en el altar con destello mágico y sonido
 	fragmento.rotation_degrees = 0.0
 	fragmento.modulate = Color(1.25, 1.25, 1.0, 1.0)
+	if variables and variables.sonidos_ui:
+		variables.sonidos_ui.reproducir_fragmento_encajado()
 	_crear_destello_magico(pos_destino)
 	yield(_animar_activacion(), "completed")
 

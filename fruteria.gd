@@ -3,7 +3,7 @@ extends Node2D
 const ESCENA_PUEBLO = "res://pueblo.tscn"
 const ESCENA_MINIJUEGO_1 = "res://minijuego_1.tscn"
 const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
-const TEXTURA_FRAGMENTO = preload("res://assets/estrella_fragmento1.png")
+const TEXTURA_FRAGMENTO = preload("res://assets/estrella_fragmento2.png")
 const DIALOGO_CHARRA_M1 = preload("res://dialogues/charra_minijuego1.tres")
 const DIALOGO_CHARRA_VICTORIA = preload("res://dialogues/charra_victoria.tres")
 const DIALOGO_CHARRA_POST = preload("res://dialogues/charra_post.tres")

@@ -15,6 +15,8 @@ var _ultimo_hover_ms = 0
 var _sfx_boton_hover
 var _sfx_boton_clic
 var _sfx_dialogo_avanzar
+var _sfx_fragmento
+var _sfx_templo_completo
 var _voces_personajes = {}
 
 
@@ -36,6 +38,23 @@ func _ready():
 	])
 	_sfx_dialogo_avanzar = _crear_tono(600.0, 760.0, 0.045, "suave", 0.28)
 
+	# Campanada mágica ascendente al encajar un fragmento en el altar
+	_sfx_fragmento = _crear_secuencia([
+		{"freq": 523.3, "dur": 0.09, "onda": "calida", "vol": 0.36},
+		{"freq": 659.3, "dur": 0.09, "onda": "brillante", "vol": 0.40},
+		{"freq": 784.0, "dur": 0.11, "onda": "brillante", "vol": 0.44},
+		{"freq": 1046.5, "dur": 0.30, "onda": "brillante", "vol": 0.48}
+	])
+
+	# Acorde celestial al completar todos los fragmentos del templo
+	_sfx_templo_completo = _crear_secuencia([
+		{"freq": 523.3, "dur": 0.10, "onda": "calida", "vol": 0.40},
+		{"freq": 659.3, "dur": 0.10, "onda": "brillante", "vol": 0.44},
+		{"freq": 784.0, "dur": 0.10, "onda": "brillante", "vol": 0.46},
+		{"freq": 1046.5, "dur": 0.14, "onda": "brillante", "vol": 0.50},
+		{"freq": 1318.5, "dur": 0.42, "onda": "brillante", "vol": 0.52}
+	])
+
 	# Voces distintas por personaje (estilo retro cálido)
 	_voces_personajes = {
 		"atl": _crear_tono(520.0, 555.0, 0.050, "juvenil", 0.34),
@@ -43,6 +62,9 @@ func _ready():
 		"tepache": _crear_tono(225.0, 210.0, 0.068, "grave", 0.38),
 		"charra": _crear_tono(760.0, 930.0, 0.046, "ave", 0.30),
 		"mapache": _crear_tono(305.0, 275.0, 0.052, "traviesa", 0.32),
+		"ardilla": _crear_tono(840.0, 960.0, 0.036, "juvenil", 0.28),
+		"tortuga": _crear_tono(190.0, 180.0, 0.075, "grave", 0.36),
+		"zorro": _crear_tono(410.0, 445.0, 0.048, "calida", 0.32),
 		"default": _crear_tono(440.0, 460.0, 0.042, "suave", 0.26)
 	}
 
@@ -93,6 +115,14 @@ func reproducir_avanzar_dialogo():
 	_tocar(_sfx_dialogo_avanzar, -9.0, _rng.randf_range(0.98, 1.04))
 
 
+func reproducir_fragmento_encajado():
+	_tocar(_sfx_fragmento, -5.0, 1.0)
+
+
+func reproducir_templo_completo():
+	_tocar(_sfx_templo_completo, -4.0, 1.0)
+
+
 func reproducir_voz(personaje: String, letra: String):
 	if letra in [" ", "\n", "\t", ".", ",", "!", "?", "¡", "¿", ":", ";", "-", "\"", "'"]:
 		return
@@ -134,6 +164,12 @@ func _normalizar_personaje(nombre: String) -> String:
 		return "charra"
 	if "mapache" in n:
 		return "mapache"
+	if "ardilla" in n:
+		return "ardilla"
+	if "tortuga" in n:
+		return "tortuga"
+	if "zorro" in n:
+		return "zorro"
 	return "default"
 
 

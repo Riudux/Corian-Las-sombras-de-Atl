@@ -26,12 +26,17 @@ z_index = -1
 texture = ExtResource( 1 )
 
 [node name="charra" parent="." instance=ExtResource( 4 )]
-position = Vector2( 294, -16 )
+position = Vector2( 335, 20 )
+scale = Vector2( 0.4, 0.4 )
 
 [node name="MostradorFruteria" type="Sprite" parent="."]
 position = Vector2( 532.25, 208.75 )
 scale = Vector2( 0.832046, 0.843511 )
 texture = ExtResource( 3 )
+
+[node name="mapache" parent="." instance=ExtResource( 6 )]
+position = Vector2( 601, 93 )
+scale = Vector2( 0.4, 0.4 )
 
 [node name="player_atl" parent="." instance=ExtResource( 5 )]
 position = Vector2( 520, 445 )
@@ -68,7 +73,3 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SalidaPueblo"]
 position = Vector2( 520, 562 )
 shape = SubResource( 4 )
-
-[node name="mapache" parent="." instance=ExtResource( 6 )]
-position = Vector2( 540, 23 )
-scale = Vector2( 0.6, 0.6 )

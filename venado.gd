@@ -5,8 +5,9 @@ export(float) var radio_movimiento = 55.0
 export(float) var pausa_min = 1.5
 export(float) var pausa_max = 3.5
 
-onready var sprite = $Venado
-onready var animacion = $Venado/AnimationPlayer
+var sprite = null
+var animacion = null
+var _prefijo_anim: String = "venado_"
 
 var posicion_inicial = Vector2.ZERO
 var destino = Vector2.ZERO
@@ -19,8 +20,27 @@ var _rng = RandomNumberGenerator.new()
 
 func _ready():
 	_rng.randomize()
+	for hijo in get_children():
+		if hijo is Sprite:
+			sprite = hijo
+			animacion = hijo.get_node_or_null("AnimationPlayer")
+			break
+	if animacion:
+		for anim_nombre in animacion.get_animation_list():
+			if anim_nombre.ends_with("_abajo"):
+				_prefijo_anim = anim_nombre.substr(0, anim_nombre.length() - 5)
+				break
 	posicion_inicial = global_position
 	_programar_pausa()
+
+
+func centrar_sprite():
+	if sprite:
+		sprite.position = Vector2.ZERO
+	var col = get_node_or_null("CollisionShape2D")
+	if col:
+		col.position = Vector2(0, 67)
+	posicion_inicial = global_position
 
 
 func _physics_process(delta):
@@ -71,12 +91,15 @@ func _detener():
 func _reproducir_animacion_direccion(dir: Vector2):
 	if not animacion:
 		return
-	var nombre = "venado_abajo"
+	var sufijo = "abajo"
 	if abs(dir.x) > abs(dir.y):
-		nombre = "venado_derecha" if dir.x > 0.0 else "venado_izquierda"
+		sufijo = "derecha" if dir.x > 0.0 else "izquierda"
 	else:
-		nombre = "venado_abajo" if dir.y > 0.0 else "venado_arriba"
+		sufijo = "abajo" if dir.y > 0.0 else "arriba"
 
+	var nombre = _prefijo_anim + sufijo
+	if not animacion.has_animation(nombre):
+		nombre = "venado_" + sufijo
 	if animacion.has_animation(nombre):
 		if animacion.current_animation != nombre or not animacion.is_playing():
 			animacion.play(nombre)

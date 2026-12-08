@@ -1,0 +1,131 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Charra Pinta: ¡No nos quedan frutas en la tienda! ¿Cómo es posible?!
+Zorro: ¡Todas las canastas están vacías!
+Atl: ¡Miren allá! ¡Es el mapache con los brazos llenos de fruta!
+Charra Pinta: ¡Se está escapando por el pueblo! ¡Atl, ayúdanos a alcanzarlo!
+- ¡Vamos tras él!
+	set iniciar_minijuego_3 = true
+	Charra Pinta: ¡Ten cuidado y usa tu rama para que suelte toda la fruta!
+	=> END
+- Dame un momento
+	Charra Pinta: ¡Date prisa, Atl, antes de que se aleje más!
+	=> END"
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡No nos quedan frutas en la tienda! ¿Cómo es posible?!",
+"translation_key": "¡No nos quedan frutas en la tienda! ¿Cómo es posible?!",
+"type": "dialogue"
+},
+"2": {
+"character": "Zorro",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "¡Todas las canastas están vacías!",
+"translation_key": "¡Todas las canastas están vacías!",
+"type": "dialogue"
+},
+"3": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "¡Miren allá! ¡Es el mapache con los brazos llenos de fruta!",
+"translation_key": "¡Miren allá! ¡Es el mapache con los brazos llenos de fruta!",
+"type": "dialogue"
+},
+"4": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "5",
+"replacements": [  ],
+"text": "¡Se está escapando por el pueblo! ¡Atl, ayúdanos a alcanzarlo!",
+"translation_key": "¡Se está escapando por el pueblo! ¡Atl, ayúdanos a alcanzarlo!",
+"type": "dialogue"
+},
+"5": {
+"next_id": "6",
+"next_id_after": "end!",
+"replacements": [  ],
+"responses": PoolStringArray( "5", "9" ),
+"text": "¡Vamos tras él!",
+"translation_key": "¡Vamos tras él!",
+"type": "response"
+},
+"6": {
+"mutation": {
+"expression": [ {
+"type": "variable",
+"value": "iniciar_minijuego_3"
+}, {
+"type": "assignment",
+"value": "="
+}, {
+"type": "bool",
+"value": true
+} ]
+},
+"next_id": "7",
+"parent_id": "5",
+"type": "mutation"
+},
+"7": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "8",
+"parent_id": "5",
+"replacements": [  ],
+"text": "¡Ten cuidado y usa tu rama para que suelte toda la fruta!",
+"translation_key": "¡Ten cuidado y usa tu rama para que suelte toda la fruta!",
+"type": "dialogue"
+},
+"8": {
+"next_id": "end",
+"parent_id": "5",
+"type": "goto"
+},
+"9": {
+"next_id": "10",
+"next_id_after": "end!",
+"replacements": [  ],
+"text": "Dame un momento",
+"translation_key": "Dame un momento",
+"type": "response"
+},
+"10": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "11",
+"parent_id": "9",
+"replacements": [  ],
+"text": "¡Date prisa, Atl, antes de que se aleje más!",
+"translation_key": "¡Date prisa, Atl, antes de que se aleje más!",
+"type": "dialogue"
+},
+"11": {
+"next_id": "end",
+"parent_id": "9",
+"type": "goto"
+}
+}
