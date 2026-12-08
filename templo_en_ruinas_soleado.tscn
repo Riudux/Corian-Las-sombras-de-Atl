@@ -1,6 +1,6 @@
 [gd_scene load_steps=10 format=2]
 
-[ext_resource path="res://player_atl.tscn" type="PackedScene" id=1]
+[ext_resource path="res://Atl.tscn" type="PackedScene" id=1]
 [ext_resource path="res://assets/escenarios/templo_soleado.jpeg" type="Texture" id=2]
 [ext_resource path="res://assets/arbol_soleado.png" type="Texture" id=3]
 [ext_resource path="res://templo_en_ruinas_soleado.gd" type="Script" id=6]
@@ -78,10 +78,6 @@ shape = SubResource( 3 )
 
 [node name="YSort" type="YSort" parent="."]
 
-[node name="player_atl" parent="YSort" instance=ExtResource( 1 )]
-position = Vector2( 509, 524 )
-scale = Vector2( 0.5, 0.5 )
-
 [node name="ArbolSoleado2" type="Sprite" parent="YSort"]
 position = Vector2( 372, 428 )
 texture = ExtResource( 3 )
@@ -95,7 +91,7 @@ offset = Vector2( 108, 10 )
 collision_mask = 2
 
 [node name="colision_pueblo" type="CollisionShape2D" parent="entrada_pueblo"]
-position = Vector2( -18, 402 )
+position = Vector2( -1, 401 )
 shape = SubResource( 4 )
 
 [node name="EntradaTemplo" type="Area2D" parent="."]
@@ -103,5 +99,9 @@ shape = SubResource( 4 )
 [node name="colision_templo_soleado" type="CollisionShape2D" parent="EntradaTemplo"]
 position = Vector2( 894, 344 )
 shape = SubResource( 5 )
+
+[node name="player_atl" parent="." instance=ExtResource( 1 )]
+position = Vector2( 894, 418 )
+scale = Vector2( 1.5, 1.5 )
 
 [connection signal="body_entered" from="entrada_pueblo" to="." method="_on_entrada_pueblo_body_entered"]
