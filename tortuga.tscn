@@ -94,6 +94,7 @@ script = ExtResource( 2 )
 
 [node name="Venado" type="Sprite" parent="."]
 position = Vector2( 507, 309 )
+scale = Vector2( 0.7, 0.7 )
 texture = ExtResource( 1 )
 hframes = 4
 vframes = 4
