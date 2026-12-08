@@ -5,10 +5,10 @@ export(String, FILE, "*.tscn") var escena_juego = "res://escenas/IntroduccionHis
 export(String, FILE, "*.tscn") var escena_creditos = "res://escenas/Creditos.tscn"
 
 # Referencias a nodos mediante onready
-onready var btn_jugar = $CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor/BtnJugar
-onready var btn_instrucciones = $CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor/BtnInstrucciones
-onready var btn_creditos = $CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor/BtnCreditos
-onready var btn_salir = $CanvasLayer/ContenedorPrincipal/ContenidoCenter/BotonesContenedor/BtnSalir
+onready var btn_jugar = $CanvasLayer/BtnJugar
+onready var btn_instrucciones = $CanvasLayer/BtnInstrucciones
+onready var btn_creditos = $CanvasLayer/BtnCreditos
+onready var btn_salir = $CanvasLayer/BtnSalir
 
 onready var musica_fondo = $MusicaFondo
 onready var panel_instrucciones = $CanvasLayer/PanelInstrucciones # Si agregas un panel flotante
