@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 9
+resource_version = 10
 syntax_version = 2
 raw_text = "~ start
 Atl: Tengo que esconderme en ese edificio de allá."

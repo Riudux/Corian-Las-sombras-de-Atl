@@ -4,6 +4,7 @@ const DIALOGO_NO_SALIR = preload("res://dialogues/no_salir.tres")
 const DIALOGO_MAMA_TAMALES = preload("res://dialogues/mama_tamales.tres")
 const DIALOGO_TENTACION_TAMAL = preload("res://dialogues/tentacion_tamal.tres")
 const DIALOGO_DECISION_TAMAL = preload("res://dialogues/decision_tamal.tres")
+const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
 
 onready var indicador = get_node_or_null("IndicadorObjetivo")
 onready var punto_tamal = get_node_or_null("PuntoTamal")
@@ -17,6 +18,10 @@ var puede_salir: bool = false
 
 
 func _ready():
+	var ambiente = AMBIENTE_SCRIPT.new()
+	ambiente.configurar("cocina_calida")
+	add_child(ambiente)
+
 	for tamal in get_tree().get_nodes_in_group("tamales_cocina"):
 		if not tamal.is_connected("solicitada", self, "_on_tamal_solicitado"):
 			tamal.connect("solicitada", self, "_on_tamal_solicitado")

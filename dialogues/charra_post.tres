@@ -1,0 +1,40 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Charra Pinta: ¡Gracias de nuevo por cuidar las entregas, Atl!
+Charra Pinta: Los vecinos están muy contentos de recibir sus frutas completas."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Gracias de nuevo por cuidar las entregas, Atl!",
+"translation_key": "¡Gracias de nuevo por cuidar las entregas, Atl!",
+"type": "dialogue"
+},
+"2": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Los vecinos están muy contentos de recibir sus frutas completas.",
+"translation_key": "Los vecinos están muy contentos de recibir sus frutas completas.",
+"type": "dialogue"
+}
+}

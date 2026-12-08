@@ -587,13 +587,15 @@ func _ejecutar_vuelo_mapache():
 	velocidad_vuelo_mapache = Vector2(360.0, -620.0)
 	etiqueta_estado.text = "¡El mapache salió volando! ¡Lago libre!"
 	etiqueta_estado.add_color_override("font_color", Color(1.0, 0.92, 0.45))
-	etiqueta_controles.text = "¡Manantial despejado!\nRegresando al pueblo..."
+	etiqueta_controles.text = "¡Manantial despejado!\nRegresando con Tepache..."
 	variables.minijuego_2_ganado = true
+	variables.fragmentos_obtenidos = max(2, variables.fragmentos_obtenidos)
+	variables.posicion_entrada = "minijuego_2"
 
 	yield(get_tree().create_timer(2.5), "timeout")
 	if is_inside_tree():
 		estado = "completado"
-		get_tree().change_scene("res://pueblo.tscn")
+		get_tree().change_scene("res://templo_en_ruinas_soleado.tscn")
 
 func _actualizar_vuelo_mapache(delta):
 	mapache.position += velocidad_vuelo_mapache * delta

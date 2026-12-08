@@ -1,0 +1,60 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 3
+syntax_version = 2
+raw_text = "~ start
+Charra Pinta: ¡Lo lograste, Atl! Todos los pedidos llegaron completos esta vez.
+Charra Pinta: Con razón faltaba fruta... ¡ese mapache se la robaba!
+Charra Pinta: Lo prometido es deuda: aquí tienes el fragmento. ¡Gracias por tu ayuda!
+Atl: Muy bien, quizá colocando esto en el templo logre regresar a casa."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Lo lograste, Atl! Todos los pedidos llegaron completos esta vez.",
+"translation_key": "¡Lo lograste, Atl! Todos los pedidos llegaron completos esta vez.",
+"type": "dialogue"
+},
+"2": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Con razón faltaba fruta... ¡ese mapache se la robaba!",
+"translation_key": "Con razón faltaba fruta... ¡ese mapache se la robaba!",
+"type": "dialogue"
+},
+"3": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "Lo prometido es deuda: aquí tienes el fragmento. ¡Gracias por tu ayuda!",
+"translation_key": "Lo prometido es deuda: aquí tienes el fragmento. ¡Gracias por tu ayuda!",
+"type": "dialogue"
+},
+"4": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Muy bien, quizá colocando esto en el templo logre regresar a casa.",
+"translation_key": "Muy bien, quizá colocando esto en el templo logre regresar a casa.",
+"type": "dialogue"
+}
+}

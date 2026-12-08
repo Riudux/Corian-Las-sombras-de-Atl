@@ -1,0 +1,131 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 2
+syntax_version = 2
+raw_text = "~ start
+Atl: ¡Disculpa! Esa piedra es como una que vi hace rato.
+Charra Pinta: ¿Qué? ¿Esta piedra? Te la puedes quedar... pero antes ayúdame con algo.
+Charra Pinta: Varios clientes dicen que sus pedidos de fruta llegan con menos de lo esperado.
+Charra Pinta: Ayúdale al mapache repartidor a cuidar las entregas para que no falte ninguna fruta.
+- ¡Claro, te ayudo!
+	set iniciar_minijuego_1 = true
+	Charra Pinta: ¡Muchas gracias! Mantente atento a la fruta.
+	=> END
+- Ahora vuelvo
+	Charra Pinta: Aquí estaré cuando quieras ayudarme.
+	=> END"
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Disculpa! Esa piedra es como una que vi hace rato.",
+"translation_key": "¡Disculpa! Esa piedra es como una que vi hace rato.",
+"type": "dialogue"
+},
+"10": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "11",
+"parent_id": "9",
+"replacements": [  ],
+"text": "Aquí estaré cuando quieras ayudarme.",
+"translation_key": "Aquí estaré cuando quieras ayudarme.",
+"type": "dialogue"
+},
+"11": {
+"next_id": "end",
+"parent_id": "9",
+"type": "goto"
+},
+"2": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "¿Qué? ¿Esta piedra? Te la puedes quedar... pero antes ayúdame con algo.",
+"translation_key": "¿Qué? ¿Esta piedra? Te la puedes quedar... pero antes ayúdame con algo.",
+"type": "dialogue"
+},
+"3": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "Varios clientes dicen que sus pedidos de fruta llegan con menos de lo esperado.",
+"translation_key": "Varios clientes dicen que sus pedidos de fruta llegan con menos de lo esperado.",
+"type": "dialogue"
+},
+"4": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "5",
+"replacements": [  ],
+"text": "Ayúdale al mapache repartidor a cuidar las entregas para que no falte ninguna fruta.",
+"translation_key": "Ayúdale al mapache repartidor a cuidar las entregas para que no falte ninguna fruta.",
+"type": "dialogue"
+},
+"5": {
+"next_id": "6",
+"next_id_after": "end!",
+"replacements": [  ],
+"responses": PoolStringArray( "5", "9" ),
+"text": "¡Claro, te ayudo!",
+"translation_key": "¡Claro, te ayudo!",
+"type": "response"
+},
+"6": {
+"mutation": {
+"expression": [ {
+"type": "variable",
+"value": "iniciar_minijuego_1"
+}, {
+"type": "assignment",
+"value": "="
+}, {
+"type": "bool",
+"value": true
+} ]
+},
+"next_id": "7",
+"parent_id": "5",
+"type": "mutation"
+},
+"7": {
+"character": "Charra Pinta",
+"character_replacements": [  ],
+"next_id": "8",
+"parent_id": "5",
+"replacements": [  ],
+"text": "¡Muchas gracias! Mantente atento a la fruta.",
+"translation_key": "¡Muchas gracias! Mantente atento a la fruta.",
+"type": "dialogue"
+},
+"8": {
+"next_id": "end",
+"parent_id": "5",
+"type": "goto"
+},
+"9": {
+"next_id": "10",
+"next_id_after": "end!",
+"replacements": [  ],
+"text": "Ahora vuelvo",
+"translation_key": "Ahora vuelvo",
+"type": "response"
+}
+}

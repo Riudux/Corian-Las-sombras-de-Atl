@@ -1,0 +1,121 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Tepache: ¡Atl, qué bueno que saliste! Tenemos un problema en el lago.
+Tepache: Ese mapache bloqueó el acceso al agua y puso un cartel que dice \"2 frutas = agua\".
+Tepache: ¡Está cobrando frutas por beber del manantial que es de todos! ¿Puedes ayudarnos a detenerlo?
+- ¡Vamos a detenerlo!
+	set iniciar_minijuego_2 = true
+	Tepache: ¡Ten cuidado, Atl! Lanza piedras y ramas para que nadie se acerque.
+	=> END
+- Dame un momento
+	Tepache: Estaré aquí cerca del lago cuando estés listo para enfrentarlo.
+	=> END"
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Atl, qué bueno que saliste! Tenemos un problema en el lago.",
+"translation_key": "¡Atl, qué bueno que saliste! Tenemos un problema en el lago.",
+"type": "dialogue"
+},
+"2": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Ese mapache bloqueó el acceso al agua y puso un cartel que dice \"2 frutas = agua\".",
+"translation_key": "Ese mapache bloqueó el acceso al agua y puso un cartel que dice \"2 frutas = agua\".",
+"type": "dialogue"
+},
+"3": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "¡Está cobrando frutas por beber del manantial que es de todos! ¿Puedes ayudarnos a detenerlo?",
+"translation_key": "¡Está cobrando frutas por beber del manantial que es de todos! ¿Puedes ayudarnos a detenerlo?",
+"type": "dialogue"
+},
+"4": {
+"next_id": "5",
+"next_id_after": "end!",
+"replacements": [  ],
+"responses": PoolStringArray( "4", "8" ),
+"text": "¡Vamos a detenerlo!",
+"translation_key": "¡Vamos a detenerlo!",
+"type": "response"
+},
+"5": {
+"mutation": {
+"expression": [ {
+"type": "variable",
+"value": "iniciar_minijuego_2"
+}, {
+"type": "assignment",
+"value": "="
+}, {
+"type": "bool",
+"value": true
+} ]
+},
+"next_id": "6",
+"parent_id": "4",
+"type": "mutation"
+},
+"6": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "7",
+"parent_id": "4",
+"replacements": [  ],
+"text": "¡Ten cuidado, Atl! Lanza piedras y ramas para que nadie se acerque.",
+"translation_key": "¡Ten cuidado, Atl! Lanza piedras y ramas para que nadie se acerque.",
+"type": "dialogue"
+},
+"7": {
+"next_id": "end",
+"parent_id": "4",
+"type": "goto"
+},
+"8": {
+"next_id": "9",
+"next_id_after": "end!",
+"replacements": [  ],
+"text": "Dame un momento",
+"translation_key": "Dame un momento",
+"type": "response"
+},
+"9": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "10",
+"parent_id": "8",
+"replacements": [  ],
+"text": "Estaré aquí cerca del lago cuando estés listo para enfrentarlo.",
+"translation_key": "Estaré aquí cerca del lago cuando estés listo para enfrentarlo.",
+"type": "dialogue"
+},
+"10": {
+"next_id": "end",
+"parent_id": "8",
+"type": "goto"
+}
+}

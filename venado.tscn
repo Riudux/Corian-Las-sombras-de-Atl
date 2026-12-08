@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=2]
+[gd_scene load_steps=9 format=2]
 
 [ext_resource path="res://assets/venado.png" type="Texture" id=1]
+[ext_resource path="res://venado.gd" type="Script" id=2]
 
 [sub_resource type="Animation" id=1]
 length = 0.001
@@ -20,6 +21,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id=2]
 resource_name = "venado_abajo"
 length = 0.6
+loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
@@ -50,10 +52,45 @@ tracks/0/keys = {
 "values": [ 4, 7 ]
 }
 
+[sub_resource type="Animation" id=5]
+resource_name = "venado_izquierda"
+length = 0.6
+loop = true
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.5 ),
+"transitions": PoolRealArray( 1, 1 ),
+"update": 0,
+"values": [ 12, 15 ]
+}
+
+[sub_resource type="Animation" id=6]
+resource_name = "venado_derecha"
+length = 0.6
+loop = true
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PoolRealArray( 0, 0.5 ),
+"transitions": PoolRealArray( 1, 1 ),
+"update": 0,
+"values": [ 8, 11 ]
+}
+
 [sub_resource type="RectangleShape2D" id=4]
 extents = Vector2( 29, 17 )
 
 [node name="venado" type="KinematicBody2D"]
+script = ExtResource( 2 )
 
 [node name="Venado" type="Sprite" parent="."]
 position = Vector2( 507, 309 )
@@ -65,6 +102,8 @@ vframes = 4
 anims/RESET = SubResource( 1 )
 anims/venado_abajo = SubResource( 2 )
 anims/venado_arriba = SubResource( 3 )
+anims/venado_derecha = SubResource( 6 )
+anims/venado_izquierda = SubResource( 5 )
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2( 504, 376 )

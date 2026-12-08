@@ -5,9 +5,15 @@ const DIALOGO_FRAGMENTO = preload("res://dialogues/fragmento_templo.tres")
 const DIALOGO_CENTRO = preload("res://dialogues/insertar_fragmento.tres")
 const DIALOGO_SALIDA_BLOQUEADA = preload("res://dialogues/salida_templo_bloqueada.tres")
 const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
+const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
+const FUENTE_TEMPLO = preload("res://dialogues/PressStart2P-Regular.ttf")
+
+signal mensaje_templo_cerrado
 
 var procesando_fragmento: bool = false
 var procesando_salida: bool = false
+var esperando_cierre_mensaje: bool = false
+var puede_cerrar_mensaje: bool = false
 var indicador = null
 var jugador = null
 onready var salida_bloqueada = $SalidaBloqueada/CollisionShape2D
@@ -34,6 +40,10 @@ func _ready():
 
 	indicador = INDICADOR_SCENE.instance()
 	add_child(indicador)
+
+	var ambiente = AMBIENTE_SCRIPT.new()
+	ambiente.configurar("templo_magico")
+	add_child(ambiente)
 
 	if not variables.dialogo_interior_templo_visto:
 		yield(get_tree(), "idle_frame")
@@ -88,6 +98,11 @@ func _activar_fragmento_magico():
 	yield(_animar_fragmento_al_centro(), "completed")
 
 	DialogueManager.show_example_dialogue_balloon("start", DIALOGO_CENTRO)
+	yield(DialogueManager, "dialogue_finished")
+
+	yield(_mostrar_mensaje_templo(), "completed")
+
+	DialogueManager.show_example_dialogue_balloon("despues_mensaje", DIALOGO_CENTRO)
 	yield(DialogueManager, "dialogue_finished")
 
 	variables.tiene_fragmento_templo = false
@@ -169,6 +184,121 @@ func _on_salida_body_entered(body):
 		if indicador:
 			indicador.ocultar()
 		get_tree().change_scene("res://templo_en_ruinas_soleado.tscn")
+
+
+func _input(event):
+	if not esperando_cierre_mensaje or not puede_cerrar_mensaje:
+		return
+	var cerrar = false
+	if event is InputEventMouseButton and event.button_index == BUTTON_LEFT and event.pressed:
+		cerrar = true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.scancode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+			cerrar = true
+	if cerrar:
+		get_tree().set_input_as_handled()
+		esperando_cierre_mensaje = false
+		puede_cerrar_mensaje = false
+		emit_signal("mensaje_templo_cerrado")
+
+
+func _crear_fuente_templo(tamano):
+	var fuente = DynamicFont.new()
+	fuente.font_data = FUENTE_TEMPLO
+	fuente.size = tamano
+	fuente.outline_size = 2
+	fuente.outline_color = Color(0.04, 0.05, 0.08, 0.95)
+	return fuente
+
+
+func _mostrar_mensaje_templo():
+	var capa = CanvasLayer.new()
+	capa.layer = 120
+	add_child(capa)
+
+	var raiz = Control.new()
+	raiz.anchor_right = 1.0
+	raiz.anchor_bottom = 1.0
+	raiz.modulate.a = 0.0
+	capa.add_child(raiz)
+
+	var fondo_oscuro = ColorRect.new()
+	fondo_oscuro.anchor_right = 1.0
+	fondo_oscuro.anchor_bottom = 1.0
+	fondo_oscuro.color = Color(0.03, 0.04, 0.08, 0.72)
+	raiz.add_child(fondo_oscuro)
+
+	var centro_ui = CenterContainer.new()
+	centro_ui.anchor_right = 1.0
+	centro_ui.anchor_bottom = 1.0
+	raiz.add_child(centro_ui)
+
+	var lapida = PanelContainer.new()
+	lapida.rect_min_size = Vector2(680, 230)
+	var estilo = StyleBoxFlat.new()
+	estilo.bg_color = Color(0.10, 0.12, 0.16, 0.96)
+	estilo.border_color = Color(0.86, 0.75, 0.40, 0.95)
+	estilo.set_border_width_all(3)
+	estilo.set_corner_radius_all(12)
+	estilo.shadow_color = Color(0.35, 0.85, 0.95, 0.30)
+	estilo.shadow_size = 18
+	estilo.content_margin_left = 34
+	estilo.content_margin_right = 34
+	estilo.content_margin_top = 26
+	estilo.content_margin_bottom = 24
+	lapida.add_stylebox_override("panel", estilo)
+	centro_ui.add_child(lapida)
+
+	var vbox = VBoxContainer.new()
+	vbox.add_constant_override("separation", 18)
+	vbox.alignment = BoxContainer.ALIGN_CENTER
+	lapida.add_child(vbox)
+
+	var titulo = Label.new()
+	titulo.text = "* INSCRIPCIÓN DEL TEMPLO *"
+	titulo.align = Label.ALIGN_CENTER
+	titulo.add_font_override("font", _crear_fuente_templo(12))
+	titulo.add_color_override("font_color", Color(0.95, 0.84, 0.45))
+	vbox.add_child(titulo)
+
+	var mensaje = Label.new()
+	mensaje.text = "\"Has llegado a Corian.\nCompleta tu aventura para regresar a casa.\""
+	mensaje.align = Label.ALIGN_CENTER
+	mensaje.autowrap = true
+	mensaje.add_font_override("font", _crear_fuente_templo(15))
+	mensaje.add_color_override("font_color", Color(0.84, 0.97, 1.0))
+	vbox.add_child(mensaje)
+
+	var aviso = Label.new()
+	aviso.text = "Haz clic o presiona Espacio para continuar"
+	aviso.align = Label.ALIGN_CENTER
+	aviso.modulate.a = 0.0
+	aviso.add_font_override("font", _crear_fuente_templo(9))
+	aviso.add_color_override("font_color", Color(0.75, 0.78, 0.85))
+	vbox.add_child(aviso)
+
+	# Aparición suave de la inscripción
+	var tween_in = get_tree().create_tween()
+	tween_in.tween_property(raiz, "modulate:a", 1.0, 0.45)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	yield(tween_in, "finished")
+
+	# Pequeña pausa para que el jugador alcance a leer antes de cerrar
+	yield(get_tree().create_timer(0.5), "timeout")
+
+	var tween_aviso = get_tree().create_tween()
+	tween_aviso.tween_property(aviso, "modulate:a", 0.9, 0.3)
+
+	esperando_cierre_mensaje = true
+	puede_cerrar_mensaje = true
+	yield(self, "mensaje_templo_cerrado")
+
+	var tween_out = get_tree().create_tween()
+	tween_out.tween_property(raiz, "modulate:a", 0.0, 0.35)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	yield(tween_out, "finished")
+
+	capa.queue_free()
 
 
 func _animar_activacion():

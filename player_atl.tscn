@@ -21,12 +21,12 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id=2]
 resource_name = "abajo"
-length = 0.6
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
@@ -38,12 +38,12 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id=4]
 resource_name = "arriba"
-length = 0.6
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
+tracks/0/loop_wrap = false
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
@@ -55,7 +55,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id=3]
 resource_name = "derecha"
-length = 0.6
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
@@ -72,7 +72,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id=5]
 resource_name = "izquierda"
-length = 0.6
+length = 0.8
 loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")

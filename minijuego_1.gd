@@ -13,7 +13,7 @@ const MIN_HONESTAS_ENTRE_ROBOS = 1
 const MAX_HONESTAS_SEGUIDAS = 9
 const VELOCIDAD_BASE = 175.0
 const INCREMENTO_VELOCIDAD = 50.0
-const VELOCIDAD_MAX = 700.0
+const VELOCIDAD_MAX = 550.0
 const ESPACIO_CANASTAS = 340.0
 
 const ATL_POS = Vector2(305.0, 405.0)
@@ -35,7 +35,7 @@ const DESTINATARIOS = [
 	{"nombre": "Venado", "color": Color(0.16, 0.78, 0.76)},
 	{"nombre": "Oso", "color": Color(0.64, 0.35, 0.88)},
 	{"nombre": "Tortuga", "color": Color(0.24, 0.78, 0.40)},
-	{"nombre": "Charra", "color": Color(0.24, 0.54, 0.96)}
+	{"nombre": "Ardilla", "color": Color(0.24, 0.54, 0.96)}
 ]
 
 var sonidos
@@ -132,7 +132,7 @@ func _configurar_personajes():
 	jugador.set_physics_process(false)
 	jugador.set_process_unhandled_input(false)
 	jugador.position = ATL_POS
-	jugador.scale = Vector2(0.5, 0.5)
+	jugador.scale = Vector2(0.58, 0.58)
 	jugador.z_index = 20
 	anim_atl = jugador.get_node_or_null("Sprite/AnimationPlayer")
 	if anim_atl and anim_atl.has_animation("derecha"):
@@ -306,13 +306,8 @@ func _animar_mapache_perfil(delta, factor_velocidad):
 		else:
 			sprite_mapache_normal.frame = frames_caminata[indice_frame_mapache]
 
-	if robando:
-		# Pequeño agache sospechoso mientras alterna frames de perfil
-		mapache.scale = Vector2(0.44, 0.37)
-		mapache.position = Vector2(MAPACHE_POS.x, MAPACHE_POS.y + 8.0)
-	else:
-		mapache.scale = Vector2(0.42, 0.42)
-		mapache.position = MAPACHE_POS
+	mapache.scale = Vector2(0.42, 0.42)
+	mapache.position = MAPACHE_POS
 
 
 func _decidir_si_roba():
@@ -471,6 +466,10 @@ func _perder_vida(razon):
 	_mostrar_mensaje_estado(razon, Color(1.0, 0.52, 0.52))
 	if vidas <= 0:
 		estado = "perdido"
+		if anim_atl and anim_atl.has_animation("derecha"):
+			anim_atl.play("derecha")
+			anim_atl.seek(0.0, true)
+			anim_atl.stop(false)
 		sonidos.reproducir_derrota()
 		_mostrar_mensaje_estado("¡Se robaron demasiadas frutas!", Color(1.0, 0.45, 0.45))
 		_mostrar_pantalla_perdiste()
@@ -480,10 +479,14 @@ func _iniciar_golpe_final():
 	estado = "golpe_final"
 	canasta_robo_activa = null
 	fruta_en_mano.visible = false
+	if anim_atl and anim_atl.has_animation("derecha"):
+		anim_atl.play("derecha")
+		anim_atl.seek(0.0, true)
+		anim_atl.stop(false)
 	sprite_mapache_normal.visible = false
 	sprite_mapache_golpeado.visible = true
 	mapache.position = MAPACHE_POS
-	mapache.scale = Vector2(0.46, 0.46)
+	mapache.scale = Vector2(0.42, 0.42)
 	_mostrar_mensaje_estado("¡Último golpe! Presiona Espacio o Clic", Color(1.0, 0.92, 0.35))
 	etiqueta_controles.text = "¡Espacio o Clic para lanzarlo!"
 
@@ -504,7 +507,7 @@ func _ejecutar_golpe_final():
 	yield(get_tree().create_timer(2.5), "timeout")
 	if is_inside_tree():
 		estado = "completado"
-		get_tree().change_scene("res://pueblo.tscn")
+		get_tree().change_scene("res://fruteria.tscn")
 
 
 func _actualizar_vuelo_mapache(delta):

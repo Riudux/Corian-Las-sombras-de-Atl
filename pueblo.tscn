@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=2]
+[gd_scene load_steps=8 format=2]
 
 [ext_resource path="res://assets/escenarios/pueblo.jpg" type="Texture" id=1]
 [ext_resource path="res://player_atl.tscn" type="PackedScene" id=2]
+[ext_resource path="res://assets/casas_pueblo.png" type="Texture" id=3]
 [ext_resource path="res://pueblo.gd" type="Script" id=7]
 
 [sub_resource type="RectangleShape2D" id=1]
@@ -30,27 +31,30 @@ scale = Vector2( 0.4, 0.4 )
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="StaticBody2D"]
-polygon = PoolVector2Array( 114, 208, 97, 205, 101, 267, 45, 280, -16, 275, -7, 65, 1051, 94, 1058, 286, 1045, 262, 1036, 273, 947, 270, 947, 241, 1010, 241, 1014, 161, 110, 153 )
+position = Vector2( -1, 2 )
+polygon = PoolVector2Array( 122, 186, 97, 205, 101, 267, 45, 280, -16, 275, -7, 65, 1051, 94, 1058, 286, 1045, 262, 1036, 273, 947, 270, 947, 241, 1010, 241, 1014, 161, 128, 151 )
 
 [node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="StaticBody2D"]
 polygon = PoolVector2Array( -12, 373, 6, 370, 7, 356, 24, 361, 29, 356, 39, 362, 51, 356, 51, 365, 59, 366, 71, 361, 71, 374, 69, 390, 77, 392, 69, 404, 205, 401, 200, 393, 205, 382, 217, 382, 230, 380, 240, 386, 241, 398, 239, 417, 227, 424, 214, 423, 213, 466, 224, 521, 219, 547, 240, 552, 262, 554, 262, 536, 252, 527, 257, 485, 275, 471, 278, 401, 325, 401, 319.96, 438.797, 307, 536, 395, 531, 417, 405, 451, 401, 458, 380, 534, 426, 738, 425, 744, 443, 751, 455, 750, 491, 789, 491, 790, 402, 916, 397, 921, 366, 929, 343, 941, 346, 952, 343, 956, 348, 968, 344, 972, 354, 984, 354, 999, 355, 1005, 367, 1013, 371, 1012, 359, 1030, 362, 1037, 370, 1056, 359, 1051, 558, 94, 585, -10, 551 )
 
 [node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="StaticBody2D"]
+position = Vector2( 0, 6 )
 polygon = PoolVector2Array( 902, 264, 904, 237, 842, 240, 833, 192, 811, 195, 814, 251, 834, 267 )
 
 [node name="CollisionPolygon2D4" type="CollisionPolygon2D" parent="StaticBody2D"]
 polygon = PoolVector2Array( 768, 160, 762, 191, 788, 192, 793, 267, 759, 278, 681, 278, 677, 247, 668, 247, 667, 199, 628, 200, 627, 254, 604, 253, 604, 274, 567, 275, 563, 265, 533, 266, 533, 243, 553, 216, 554, 169 )
 
 [node name="CollisionPolygon2D5" type="CollisionPolygon2D" parent="StaticBody2D"]
-polygon = PoolVector2Array( 1008, 222, 947, 217, 947, 185, 903, 183, 902, 216, 842, 216, 841, 170, 1010, 167 )
+position = Vector2( -2, 0 )
+polygon = PoolVector2Array( 1008, 222, 947, 217, 947, 198, 901, 197, 902, 216, 842, 216, 841, 170, 1010, 167 )
 
 [node name="CollisionPolygon2D6" type="CollisionPolygon2D" parent="StaticBody2D"]
-polygon = PoolVector2Array( 510, 166, 511, 233, 492, 232, 492, 249, 456, 249, 455, 234, 441, 234, 442, 207, 398, 209, 399, 236, 362, 235, 357, 244, 344, 248, 312, 252, 310, 237, 297, 237, 294, 225, 283, 223, 283, 172 )
+polygon = PoolVector2Array( 510, 166, 511, 233, 492, 232, 492, 249, 456, 249, 455, 234, 441, 234, 442, 219, 404, 221, 399, 236, 362, 235, 357, 244, 344, 248, 312, 252, 310, 237, 297, 237, 294, 225, 283, 223, 283, 172 )
 
 [node name="CollisionPolygon2D7" type="CollisionPolygon2D" parent="StaticBody2D"]
 position = Vector2( 4.37111, 7.62939e-06 )
 scale = Vector2( 0.981151, 1 )
-polygon = PoolVector2Array( 150, 159, 213, 158, 212, 269, 171, 267, 181, 202, 152, 212 )
+polygon = PoolVector2Array( 138.234, 161, 213, 158, 212, 269, 171, 267, 181, 202, 137.215, 196 )
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
 position = Vector2( 28, 323 )
@@ -70,3 +74,8 @@ collision_mask = 2
 [node name="colision_entrar_fruteria" type="CollisionShape2D" parent="entrada_fruteria"]
 position = Vector2( 647, 203.5 )
 shape = SubResource( 3 )
+
+[node name="CasasPueblo" type="Sprite" parent="."]
+position = Vector2( 514.07, 425 )
+scale = Vector2( 0.777368, 0.817073 )
+texture = ExtResource( 3 )

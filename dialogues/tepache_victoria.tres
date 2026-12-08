@@ -1,0 +1,60 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Tepache: ¡Lo lograste, Atl! El mapache se fue y el agua del lago vuelve a ser libre para todos.
+Tepache: Nadie debería aprovecharse cobrando por algo que nos pertenece a todos.
+Tepache: Por cierto, encontré esta piedra brillante en el lago. Parece otro de esos fragmentos que buscas.
+Tepache: ¡Es tuyo! Llévalo al templo."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Lo lograste, Atl! El mapache se fue y el agua del lago vuelve a ser libre para todos.",
+"translation_key": "¡Lo lograste, Atl! El mapache se fue y el agua del lago vuelve a ser libre para todos.",
+"type": "dialogue"
+},
+"2": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Nadie debería aprovecharse cobrando por algo que nos pertenece a todos.",
+"translation_key": "Nadie debería aprovecharse cobrando por algo que nos pertenece a todos.",
+"type": "dialogue"
+},
+"3": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "Por cierto, encontré esta piedra brillante en el lago. Parece otro de esos fragmentos que buscas.",
+"translation_key": "Por cierto, encontré esta piedra brillante en el lago. Parece otro de esos fragmentos que buscas.",
+"type": "dialogue"
+},
+"4": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "¡Es tuyo! Llévalo al templo.",
+"translation_key": "¡Es tuyo! Llévalo al templo.",
+"type": "dialogue"
+}
+}

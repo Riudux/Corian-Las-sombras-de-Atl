@@ -2,6 +2,7 @@ extends Node2D
 
 const DIALOGO_TEMPLO = preload("res://dialogues/atl_templo_ruinas.tres")
 const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
+const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
 
 var indicador = null
 
@@ -9,6 +10,9 @@ var indicador = null
 func _ready():
 	indicador = INDICADOR_SCENE.instance()
 	add_child(indicador)
+	var ambiente = AMBIENTE_SCRIPT.new()
+	ambiente.configurar("lluvia_bosque")
+	add_child(ambiente)
 	yield(get_tree(), "idle_frame")
 	DialogueManager.show_example_dialogue_balloon("start", DIALOGO_TEMPLO)
 	yield(DialogueManager, "dialogue_finished")

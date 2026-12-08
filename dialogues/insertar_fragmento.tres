@@ -4,16 +4,18 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 9
+resource_version = 11
 syntax_version = 2
 raw_text = "~ start
 Atl: ¡¿Qué acaba de pasar?! ¡Voló directo al centro como si fuera magia!
-Atl: Espera... apareció algo grabado en la piedra:
-Atl: \"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"
+Atl: Espera... ¡algo empezó a brillar grabado en la piedra!
+
+~ despues_mensaje
 Atl: Esto me pone nervioso... probablemente mamá ya no esté afuera.
 Atl: Debo salir de aquí ahora mismo."
 errors = [  ]
 titles = {
+"despues_mensaje": "5",
 "start": "1"
 }
 lines = {
@@ -34,31 +36,27 @@ lines = {
 "2": {
 "character": "Atl",
 "character_replacements": [  ],
-"next_id": "3",
+"next_id": "",
 "replacements": [  ],
-"text": "Espera... apareció algo grabado en la piedra:",
-"translation_key": "Espera... apareció algo grabado en la piedra:",
-"type": "dialogue"
-},
-"3": {
-"character": "Atl",
-"character_replacements": [  ],
-"next_id": "4",
-"replacements": [  ],
-"text": "\"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"",
-"translation_key": "\"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"",
+"text": "Espera... ¡algo empezó a brillar grabado en la piedra!",
+"translation_key": "Espera... ¡algo empezó a brillar grabado en la piedra!",
 "type": "dialogue"
 },
 "4": {
+"next_id": "5",
+"text": "despues_mensaje",
+"type": "title"
+},
+"5": {
 "character": "Atl",
 "character_replacements": [  ],
-"next_id": "5",
+"next_id": "6",
 "replacements": [  ],
 "text": "Esto me pone nervioso... probablemente mamá ya no esté afuera.",
 "translation_key": "Esto me pone nervioso... probablemente mamá ya no esté afuera.",
 "type": "dialogue"
 },
-"5": {
+"6": {
 "character": "Atl",
 "character_replacements": [  ],
 "next_id": "",

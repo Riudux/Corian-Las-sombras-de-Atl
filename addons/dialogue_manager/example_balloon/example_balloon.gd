@@ -67,6 +67,8 @@ func _ready() -> void:
 	balloon.modulate.a = 1
 	
 	if dialogue_line.text != "":
+		if not dialogue_label.is_connected("spoke", self, "_on_dialogue_spoke"):
+			dialogue_label.connect("spoke", self, "_on_dialogue_spoke")
 		dialogue_label.type_out()
 		yield(dialogue_label, "finished")
 	
@@ -140,8 +142,15 @@ func get_responses() -> Array:
 ### Signals
 
 
+func _on_dialogue_spoke(letter, _speed):
+	if variables and variables.sonidos_ui:
+		variables.sonidos_ui.reproducir_voz(String(dialogue_line.get("character", "")), String(letter))
+
+
 func _on_response_mouse_entered(item):
 	if not "disallowed" in item.name.to_lower():
+		if variables and variables.sonidos_ui:
+			variables.sonidos_ui.reproducir_hover()
 		item.grab_focus()
 
 
@@ -149,8 +158,12 @@ func _on_response_gui_input(event, item):
 	if "disallowed" in item.name.to_lower(): return
 	
 	if event is InputEventMouseButton and event.is_pressed() and event.button_index == 1:
+		if variables and variables.sonidos_ui:
+			variables.sonidos_ui.reproducir_clic()
 		next(dialogue_line.responses[item.get_index()].next_id)
 	elif event.is_action_pressed("ui_accept") and item in get_responses():
+		if variables and variables.sonidos_ui:
+			variables.sonidos_ui.reproducir_clic()
 		next(dialogue_line.responses[item.get_index()].next_id)
 
 
@@ -161,6 +174,10 @@ func _on_Balloon_gui_input(event):
 	get_tree().set_input_as_handled()
 	
 	if event is InputEventMouseButton and event.is_pressed() and event.button_index == 1:
+		if variables and variables.sonidos_ui:
+			variables.sonidos_ui.reproducir_avanzar_dialogo()
 		next(dialogue_line.next_id)
 	elif event.is_action_pressed("ui_accept") and balloon.get_focus_owner() == balloon:
+		if variables and variables.sonidos_ui:
+			variables.sonidos_ui.reproducir_avanzar_dialogo()
 		next(dialogue_line.next_id)

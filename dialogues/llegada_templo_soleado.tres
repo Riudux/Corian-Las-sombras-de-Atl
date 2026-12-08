@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 1
+resource_version = 2
 syntax_version = 2
 raw_text = "~ start
 Atl: ¿Qué... qué pasó aquí?!
-Atl: Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!
+Atl: Hace un momento estaba todo oscuro... ¡y ahora brilla el sol!
 Atl: El templo ya no está en ruinas, y los árboles se ven enormes...
 Atl: ¿Dónde estoy? Espera... ¿ese venado me está mirando?"
 errors = [  ]
@@ -35,8 +35,8 @@ lines = {
 "character_replacements": [  ],
 "next_id": "3",
 "replacements": [  ],
-"text": "Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!",
-"translation_key": "Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!",
+"text": "Hace un momento estaba todo oscuro... ¡y ahora brilla el sol!",
+"translation_key": "Hace un momento estaba todo oscuro... ¡y ahora brilla el sol!",
 "type": "dialogue"
 },
 "3": {

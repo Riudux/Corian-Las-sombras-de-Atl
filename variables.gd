@@ -23,12 +23,17 @@ var fragmentos_colocados: int = 0
 
 # Progreso de la Aldea (Corian) y Minijuegos
 var hablo_con_tepache: bool = false
+var dialogo_charra_victoria_visto: bool = false
+var dialogo_tepache_lago_visto: bool = false
+var dialogo_tepache_victoria_visto: bool = false
 var minijuego_1_ganado: bool = false
 var minijuego_2_ganado: bool = false
 var minijuego_3_ganado: bool = false
 
 # Para que perdiste.tscn sepa exactamente qué minijuego recargar
 var ultimo_minijuego: String = ""
+
+const SONIDOS_UI_SCRIPT = preload("res://SonidosUI.gd")
 
 # Nodos del HUD global
 var hud_layer: CanvasLayer
@@ -39,9 +44,15 @@ var label_mision_titulo: Label
 var label_mision: Label
 var mision_actual: String = ""
 var _tween_mision
+var sonidos_ui
 
 
 func _ready():
+	pause_mode = Node.PAUSE_MODE_PROCESS
+
+	sonidos_ui = SONIDOS_UI_SCRIPT.new()
+	sonidos_ui.name = "SonidosUI"
+	add_child(sonidos_ui)
 	# Capa superior para que se vea encima de cualquier escena o minijuego
 	hud_layer = CanvasLayer.new()
 	hud_layer.layer = 100
@@ -149,16 +160,40 @@ func _obtener_mision_por_estado(escena_id: String) -> String:
 			return ""
 		if not hablo_con_tepache:
 			return "Habla con el venado"
-		if fragmentos_obtenidos < 3:
+		if fragmentos_obtenidos > fragmentos_colocados:
+			return "Deposita el fragmento en el templo"
+		if fragmentos_colocados >= 1 and not minijuego_2_ganado:
+			return "Ayuda a Tepache en el lago"
+		if minijuego_2_ganado and not dialogo_tepache_victoria_visto:
+			return ""
+		if fragmentos_colocados < 3:
 			return "Explora el pueblo"
-		return "Regresa al templo con los fragmentos"
+		return ""
 
-	if escena_id in ["pueblo", "fruteria", "interior_templo_final"]:
+	if escena_id == "fruteria":
+		if not minijuego_1_ganado:
+			return "Habla con la Charra Pinta"
+		if not dialogo_charra_victoria_visto:
+			return ""
+		if fragmentos_obtenidos > fragmentos_colocados:
+			return "Lleva el fragmento al templo"
+		return "Vuelve al pueblo"
+
+	if escena_id == "pueblo":
+		if fragmentos_obtenidos > fragmentos_colocados:
+			return "Lleva el fragmento al templo"
+		if fragmentos_colocados >= 1 and not minijuego_2_ganado:
+			return "Habla con Tepache cerca del templo"
+		if fragmentos_colocados < 3:
+			return "Explora el pueblo"
+		return ""
+
+	if escena_id == "interior_templo_final":
 		if fragmentos_colocados >= 3:
 			return ""
-		if fragmentos_obtenidos < 3:
-			return "Explora el pueblo"
-		return "Regresa al templo con los fragmentos"
+		if fragmentos_obtenidos > fragmentos_colocados:
+			return "Deposita el fragmento en el altar"
+		return "Sal del templo"
 
 	return ""
 
@@ -191,12 +226,9 @@ func _process(_delta):
 
 	var escena_id = _obtener_escena_actual()
 
-	# Oculta el contador únicamente en el menú de inicio
-	var ocultar = "menu" in escena_id
-
-	fondo_contador.visible = not ocultar
-	label_fragmentos.visible = not ocultar
-	label_fragmentos.text = "Fragmentos: %d / 3" % fragmentos_obtenidos
+	# Contador de fragmentos oculto del HUD
+	fondo_contador.visible = false
+	label_fragmentos.visible = false
 
 	_actualizar_burbuja_mision(escena_id)
 
@@ -220,6 +252,9 @@ func reiniciar_partida():
 	fragmentos_obtenidos = 0
 	fragmentos_colocados = 0
 	hablo_con_tepache = false
+	dialogo_charra_victoria_visto = false
+	dialogo_tepache_lago_visto = false
+	dialogo_tepache_victoria_visto = false
 	minijuego_1_ganado = false
 	minijuego_2_ganado = false
 	minijuego_3_ganado = false

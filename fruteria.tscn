@@ -1,12 +1,74 @@
-[gd_scene load_steps=3 format=2]
+[gd_scene load_steps=10 format=2]
 
 [ext_resource path="res://assets/escenarios/interior_fruteria.jpg" type="Texture" id=1]
 [ext_resource path="res://fruteria.gd" type="Script" id=2]
+[ext_resource path="res://assets/mostrador_fruteria.png" type="Texture" id=3]
+[ext_resource path="res://charra_pinta.tscn" type="PackedScene" id=4]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=5]
+[ext_resource path="res://mapache.tscn" type="PackedScene" id=6]
+
+[sub_resource type="RectangleShape2D" id=1]
+extents = Vector2( 134.5, 34.25 )
+
+[sub_resource type="RectangleShape2D" id=3]
+extents = Vector2( 520, 20 )
+
+[sub_resource type="RectangleShape2D" id=4]
+extents = Vector2( 95, 22 )
 
 [node name="fruteria" type="Node2D"]
 script = ExtResource( 2 )
 
 [node name="InteriorFruteria" type="Sprite" parent="."]
-position = Vector2( 519.479, 316.25 )
+position = Vector2( 520.479, 317.25 )
 scale = Vector2( 0.819661, 0.845703 )
+z_index = -1
 texture = ExtResource( 1 )
+
+[node name="charra" parent="." instance=ExtResource( 4 )]
+position = Vector2( 294, -16 )
+
+[node name="MostradorFruteria" type="Sprite" parent="."]
+position = Vector2( 532.25, 208.75 )
+scale = Vector2( 0.832046, 0.843511 )
+texture = ExtResource( 3 )
+
+[node name="player_atl" parent="." instance=ExtResource( 5 )]
+position = Vector2( 520, 445 )
+scale = Vector2( 0.8, 0.8 )
+
+[node name="ColisionesFruteria" type="StaticBody2D" parent="."]
+collision_mask = 2
+
+[node name="Mostrador" type="CollisionShape2D" parent="ColisionesFruteria"]
+position = Vector2( 537.5, 199.25 )
+shape = SubResource( 1 )
+
+[node name="ParedInferior" type="CollisionShape2D" parent="ColisionesFruteria"]
+position = Vector2( 514, 577 )
+shape = SubResource( 3 )
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="ColisionesFruteria"]
+polygon = PoolVector2Array( 199, 167, 100, 531, 156, 544, 201, 466, 194, 416, 208, 382, 257, 389, 268, 371, 248, 306, 217, 293, 248, 192 )
+
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="ColisionesFruteria"]
+polygon = PoolVector2Array( 717, 533, 715, 466, 899, 472, 825, 187, 890, 167, 1007, 558, 726, 549 )
+
+[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="ColisionesFruteria"]
+position = Vector2( -7, -43 )
+polygon = PoolVector2Array( 262, 203, 250, 111, 389, 109, 396, 210 )
+
+[node name="CollisionPolygon2D4" type="CollisionPolygon2D" parent="ColisionesFruteria"]
+position = Vector2( 424, -27 )
+polygon = PoolVector2Array( 262, 203, 250, 111, 389, 109, 396, 210 )
+
+[node name="SalidaPueblo" type="Area2D" parent="."]
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SalidaPueblo"]
+position = Vector2( 520, 562 )
+shape = SubResource( 4 )
+
+[node name="mapache" parent="." instance=ExtResource( 6 )]
+position = Vector2( 540, 23 )
+scale = Vector2( 0.6, 0.6 )

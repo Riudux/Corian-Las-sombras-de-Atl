@@ -2,10 +2,13 @@ extends Node2D
 
 const ESCENA_EXTERIOR = "res://templo_en_ruinas_soleado.tscn"
 const ESCENA_MENU = "res://MenuInicio.tscn"
+const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
+const AMBIENTE_SCRIPT = preload("res://AmbienteAnimado.gd")
 
 var jugador = null
 var altar = null
 var salida = null
+var indicador = null
 var etiqueta_mensaje = null
 var salida_lista = false
 var cambiando_escena = false
@@ -15,6 +18,8 @@ var gemas_dibujadas = 0
 func _ready():
 	jugador = find_node("player_atl", true, false)
 	altar = find_node("AltarFragmentos", true, false)
+	if not altar:
+		altar = find_node("CentroTemplo", true, false)
 	salida = find_node("SalidaExterior", true, false)
 
 	etiqueta_mensaje = Label.new()
@@ -37,18 +42,40 @@ func _ready():
 		if not salida.is_connected("body_entered", self, "_on_salida_body_entered"):
 			salida.connect("body_entered", self, "_on_salida_body_entered")
 
+	indicador = INDICADOR_SCENE.instance()
+	add_child(indicador)
+
+	var ambiente = AMBIENTE_SCRIPT.new()
+	ambiente.configurar("templo_magico")
+	add_child(ambiente)
+	yield(get_tree().create_timer(0.3), "timeout")
+	_actualizar_indicador()
+
+
+func _actualizar_indicador():
+	if not indicador or final_activado:
+		return
+	if variables.fragmentos_obtenidos > variables.fragmentos_colocados and altar:
+		indicador.senalar(altar.global_position + Vector2(115, -10), "Altar")
+	elif salida:
+		var col = salida.get_node_or_null("colision_salida_interior_templo")
+		var pos_s = col.global_position if col else salida.global_position
+		indicador.senalar(pos_s + Vector2(115, -10), "Salida")
+
 
 func _process(_delta):
 	if final_activado or cambiando_escena or not jugador:
 		return
 
 	# 1. Al acercarse al altar del centro, coloca los fragmentos que traiga Atl
-	if altar and jugador.global_position.distance_to(altar.global_position) < 65.0:
+	if altar and jugador.global_position.distance_to(altar.global_position) < 75.0:
 		_colocar_fragmentos_en_altar()
 
 	# 2. Control de la escalera de salida
 	if salida:
-		var dist_escalera = jugador.global_position.distance_to(salida.global_position)
+		var col_s = salida.get_node_or_null("colision_salida_interior_templo")
+		var pos_s = col_s.global_position if col_s else salida.global_position
+		var dist_escalera = jugador.global_position.distance_to(pos_s)
 		if not salida_lista and dist_escalera > 75.0:
 			salida_lista = true
 		elif salida_lista and dist_escalera < 55.0:
@@ -69,6 +96,9 @@ func _on_salida_body_entered(body):
 
 func _salir_por_escalera():
 	cambiando_escena = true
+	if indicador:
+		indicador.ocultar()
+	variables.posicion_entrada = "interior_templo"
 	get_tree().change_scene(ESCENA_EXTERIOR)
 
 
@@ -77,13 +107,14 @@ func _colocar_fragmentos_en_altar():
 	if variables.fragmentos_obtenidos > variables.fragmentos_colocados:
 		variables.fragmentos_colocados = min(3, variables.fragmentos_obtenidos)
 		_actualizar_visual_altar()
+		_actualizar_indicador()
 		if variables.fragmentos_colocados < 3:
-			etiqueta_mensaje.text = "¡Colocaste un fragmento en el centro! (%d / 3)\nVe al pueblo por los que faltan." % variables.fragmentos_colocados
+			etiqueta_mensaje.text = "¡Colocaste el fragmento en el centro!\nPuedes salir del templo para continuar tu aventura."
 
 	if variables.fragmentos_colocados >= 3:
 		_activar_final()
 	elif variables.fragmentos_obtenidos == 0:
-		etiqueta_mensaje.text = "El altar está vacío (0 / 3).\nVe al pueblo a recuperar los fragmentos."
+		etiqueta_mensaje.text = "El altar aún necesita más fragmentos.\nExplora el pueblo para encontrarlos."
 
 
 func _actualizar_visual_altar():
