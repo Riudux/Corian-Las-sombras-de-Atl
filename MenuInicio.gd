@@ -8,7 +8,6 @@ export(String, FILE, "*.tscn") var escena_creditos = "res://escenas/Creditos.tsc
 onready var btn_jugar = $CanvasLayer/BtnJugar
 onready var btn_instrucciones = $CanvasLayer/BtnInstrucciones
 onready var btn_creditos = $CanvasLayer/BtnCreditos
-onready var btn_salir = $CanvasLayer/BtnSalir
 
 onready var musica_fondo = $MusicaFondo
 onready var panel_instrucciones = $CanvasLayer/PanelInstrucciones # Si agregas un panel flotante
@@ -18,16 +17,11 @@ func _ready():
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 	
-	# 2. Detectar si estamos en navegador Web (HTML5/WebGL)
-	# Ocultamos el botón "Salir" porque en Web no existe cerrar la app
-	if OS.get_name() == "HTML5" or OS.has_feature("JavaScript"):
-		btn_salir.visible = false
-	
+
 	# 3. Conectar señales de los botones por código
 	btn_jugar.connect("pressed", self, "_on_BtnJugar_pressed")
 	btn_instrucciones.connect("pressed", self, "_on_BtnInstrucciones_pressed")
 	btn_creditos.connect("pressed", self, "_on_BtnCreditos_pressed")
-	btn_salir.connect("pressed", self, "_on_BtnSalir_pressed")
 	
 	# 4. Intentar reproducir música
 	reproducir_musica()

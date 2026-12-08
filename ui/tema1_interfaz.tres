@@ -1,26 +1,26 @@
 [gd_resource type="Theme" load_steps=9 format=2]
 
-[ext_resource path="res://textures/button1.png" type="Texture" id=1]
-[ext_resource path="res://textures/button1_pressed.png" type="Texture" id=2]
-[ext_resource path="res://textures/button1_hover.png" type="Texture" id=3]
+[ext_resource path="res://textures/button1-Photoroom.png" type="Texture" id=1]
+[ext_resource path="res://textures/button1_hover-Photoroom.png" type="Texture" id=2]
+[ext_resource path="res://textures/button1_pressed-Photoroom.png" type="Texture" id=3]
 [ext_resource path="res://dialogues/PressStart2P-Regular.ttf" type="DynamicFontData" id=4]
 
 [sub_resource type="DynamicFont" id=4]
 font_data = ExtResource( 4 )
 
 [sub_resource type="StyleBoxTexture" id=1]
-texture = ExtResource( 3 )
-region_rect = Rect2( 7.97998, 136.801, 426.577, 159.778 )
+texture = ExtResource( 2 )
+region_rect = Rect2( 0, 0, 2400, 801 )
 
 [sub_resource type="StyleBoxTexture" id=2]
 texture = ExtResource( 1 )
-region_rect = Rect2( 14, 148, 407, 149 )
+region_rect = Rect2( 0, 0, 2400, 801 )
 margin_top = 6.84957
 margin_bottom = 16.8421
 
 [sub_resource type="StyleBoxTexture" id=3]
-texture = ExtResource( 2 )
-region_rect = Rect2( 16.3889, 126.847, 397.229, 176.849 )
+texture = ExtResource( 3 )
+region_rect = Rect2( 0, 0, 2400, 793 )
 
 [resource]
 Button/colors/font_color = Color( 0.305882, 0.305882, 0.305882, 1 )
