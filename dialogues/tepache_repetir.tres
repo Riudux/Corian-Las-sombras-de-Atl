@@ -1,0 +1,40 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Tepache: El pueblo está siguiendo el camino hacia la izquierda.
+Tepache: Puedes explorar Corian con calma, solo no te metas en problemas."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "El pueblo está siguiendo el camino hacia la izquierda.",
+"translation_key": "El pueblo está siguiendo el camino hacia la izquierda.",
+"type": "dialogue"
+},
+"2": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Puedes explorar Corian con calma, solo no te metas en problemas.",
+"translation_key": "Puedes explorar Corian con calma, solo no te metas en problemas.",
+"type": "dialogue"
+}
+}

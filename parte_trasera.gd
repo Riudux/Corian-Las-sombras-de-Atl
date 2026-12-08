@@ -1,21 +1,19 @@
 extends Node2D
 
+const INDICADOR_SCENE = preload("res://IndicadorObjetivo.tscn")
 
-# Declare member variables here. Examples:
-# var a = 2
-# var b = "text"
+var indicador = null
 
 
-# Called when the node enters the scene tree for the first time.
 func _ready():
-	pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-#func _process(delta):
-#	pass
+	indicador = INDICADOR_SCENE.instance()
+	add_child(indicador)
+	yield(get_tree().create_timer(0.3), "timeout")
+	indicador.senalar(Vector2(635, 78), "Salida")
 
 
 func _on_entrada_bosque_body_entered(body):
 	if body.name == "player_atl":
+		if indicador:
+			indicador.ocultar()
 		get_tree().change_scene("res://bosque.tscn")

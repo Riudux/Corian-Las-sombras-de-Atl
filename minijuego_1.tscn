@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=2]
 
-[ext_resource path="res://Atl.tscn" type="PackedScene" id=1]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=1]
 [ext_resource path="res://mapache.tscn" type="PackedScene" id=2]
 [ext_resource path="res://minijuego_1.gd" type="Script" id=3]
 
@@ -9,7 +9,7 @@ script = ExtResource( 3 )
 
 [node name="player_atl" parent="." instance=ExtResource( 1 )]
 position = Vector2( 305, 405 )
-scale = Vector2( 2.3, 2.3 )
+scale = Vector2( 0.5, 0.5 )
 
 [node name="Mapache" parent="." instance=ExtResource( 2 )]
 position = Vector2( 495, 398 )

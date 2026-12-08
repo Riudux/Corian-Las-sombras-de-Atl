@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=2]
+[gd_scene load_steps=3 format=2]
 
 [ext_resource path="res://assets/escenarios/interior_fruteria.jpg" type="Texture" id=1]
+[ext_resource path="res://fruteria.gd" type="Script" id=2]
 
 [node name="fruteria" type="Node2D"]
+script = ExtResource( 2 )
 
 [node name="InteriorFruteria" type="Sprite" parent="."]
 position = Vector2( 519.479, 316.25 )

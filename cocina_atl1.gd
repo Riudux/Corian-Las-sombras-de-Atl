@@ -13,6 +13,7 @@ var procesando_evento: bool = false
 var procesando_tamal: bool = false
 var quiere_comer_tamal: bool = false
 var tamales_comidos_en_esta_visita: int = 0
+var puede_salir: bool = false
 
 
 func _ready():
@@ -24,14 +25,15 @@ func _ready():
 		yield(get_tree(), "idle_frame")
 		mostrar_dialogo_inicial()
 	elif not variables.comio_tamal:
-		yield(get_tree().create_timer(0.3), "timeout")
+		yield(get_tree().create_timer(0.25), "timeout")
+		puede_salir = true
 		if indicador and punto_tamal:
-			indicador.senalar(punto_tamal.global_position, "Haz clic en un tamal")
+			indicador.senalar(punto_tamal.global_position, "Tamales")
 	else:
-		# Si vuelve a entrar a la cocina después de ya haber comido, le recuerda salir
-		yield(get_tree().create_timer(0.3), "timeout")
+		yield(get_tree().create_timer(0.25), "timeout")
+		puede_salir = true
 		if indicador and punto_salida:
-			indicador.senalar(punto_salida.global_position, "Sal de la cocina")
+			indicador.senalar(punto_salida.global_position, "Salida")
 
 
 func mostrar_dialogo_inicial():
@@ -43,11 +45,12 @@ func mostrar_dialogo_inicial():
 	yield(DialogueManager, "dialogue_finished")
 
 	variables.dialogo_cocina_visto = true
+	puede_salir = true
 	if jugador and is_instance_valid(jugador):
 		jugador.puedo_moverme = true
 
 	if indicador and punto_tamal and not variables.comio_tamal:
-		indicador.senalar(punto_tamal.global_position, "Haz clic en un tamal")
+		indicador.senalar(punto_tamal.global_position, "Tamales")
 
 
 func _on_tamal_solicitado(tamal):
@@ -75,7 +78,7 @@ func _on_tamal_solicitado(tamal):
 		_on_tamal_comido(tamal)
 	elif not variables.comio_tamal:
 		if indicador and punto_tamal:
-			indicador.senalar(punto_tamal.global_position, "Haz clic en un tamal")
+			indicador.senalar(punto_tamal.global_position, "Tamales")
 
 	if jugador and is_instance_valid(jugador):
 		jugador.puedo_moverme = true
@@ -95,11 +98,14 @@ func _on_tamal_comido(tamal):
 		variables.madre_llamo = false
 
 	if indicador and punto_salida:
-		indicador.senalar(punto_salida.global_position, "Sal de la cocina")
+		indicador.senalar(punto_salida.global_position, "Salida")
 
 
 func _on_Area2D_body_entered(body):
+	if not puede_salir:
+		return
 	if body.name == "player_atl":
+		puede_salir = false
 		if indicador:
 			indicador.ocultar()
 		variables.posicion_entrada = "abajo1"

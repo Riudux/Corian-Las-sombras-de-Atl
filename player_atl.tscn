@@ -22,6 +22,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id=2]
 resource_name = "abajo"
 length = 0.6
+loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
@@ -55,6 +56,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id=3]
 resource_name = "derecha"
 length = 0.6
+loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
@@ -71,6 +73,7 @@ tracks/0/keys = {
 [sub_resource type="Animation" id=5]
 resource_name = "izquierda"
 length = 0.6
+loop = true
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:frame")
 tracks/0/interp = 1
@@ -97,6 +100,7 @@ script = ExtResource( 2 )
 [node name="pausa" parent="." instance=ExtResource( 3 )]
 
 [node name="Sprite" type="Sprite" parent="."]
+scale = Vector2( 0.5, 0.5 )
 texture = ExtResource( 1 )
 hframes = 4
 vframes = 4

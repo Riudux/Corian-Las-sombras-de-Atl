@@ -4,26 +4,32 @@ onready var indicador = get_node_or_null("IndicadorObjetivo")
 onready var punto_cocina = get_node_or_null("PuntoCocina")
 onready var punto_habitacion = get_node_or_null("PuntoHabitacion")
 
+var puede_cambiar: bool = false
+
 
 func _ready():
 	if variables.posicion_entrada == "arriba1":
 		$YSort/player_atl.position = Vector2(0, -200)
 	elif variables.posicion_entrada == "abajo1":
-		$YSort/player_atl.position = Vector2(0, 170)
-	
-	yield(get_tree().create_timer(0.3), "timeout")
+		# Posición segura dentro de la sala para no superponer los pies de player_atl con el área de la cocina
+		$YSort/player_atl.position = Vector2(0, 115)
+
+	yield(get_tree().create_timer(0.25), "timeout")
+	puede_cambiar = true
+
 	if not variables.comio_tamal:
-		# Primera pasada: solo señala hacia la cocina
 		if indicador and punto_cocina:
-			indicador.senalar(punto_cocina.global_position, "Ve a la cocina por aquí")
+			indicador.senalar(punto_cocina.global_position, "Cocina")
 	elif not variables.dialogo_reclamo_visto:
-		# Ya se comió el tamal: cambia a la urgencia de volver al cuarto
 		if indicador and punto_habitacion:
-			indicador.senalar(punto_habitacion.global_position, "¡Corre a tu habitación para esconderte de mamá!!")
+			indicador.senalar(punto_habitacion.global_position, "Habitación")
 
 
 func _on_Area2D_body_entered(body):
+	if not puede_cambiar:
+		return
 	if body.name == "player_atl":
+		puede_cambiar = false
 		if indicador:
 			indicador.ocultar()
 		variables.posicion_entrada = "arriba1"
@@ -31,7 +37,10 @@ func _on_Area2D_body_entered(body):
 
 
 func _on_Area2D2_body_entered(body):
+	if not puede_cambiar:
+		return
 	if body.name == "player_atl":
+		puede_cambiar = false
 		if indicador:
 			indicador.ocultar()
 		variables.posicion_entrada = "abajo1"

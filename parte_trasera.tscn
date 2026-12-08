@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://assets/escenarios/parte_trasera_casa.jpeg" type="Texture" id=1]
-[ext_resource path="res://Atl.tscn" type="PackedScene" id=2]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=2]
 [ext_resource path="res://parte_trasera.gd" type="Script" id=4]
 
 [sub_resource type="RectangleShape2D" id=1]
@@ -39,13 +39,13 @@ polygon = PoolVector2Array( -73.2, -121.186, -168.231, -122.378, -169.516, -142.
 
 [node name="player_atl" parent="." instance=ExtResource( 2 )]
 position = Vector2( 523, 400 )
-scale = Vector2( 2, 2 )
+scale = Vector2( 0.5, 0.5 )
 
 [node name="entrada_bosque" type="Area2D" parent="."]
 collision_mask = 2
 
 [node name="colision_entrada_bosque" type="CollisionShape2D" parent="entrada_bosque"]
-position = Vector2( 525, -20 )
+position = Vector2( 520, 19 )
 shape = SubResource( 3 )
 
 [connection signal="body_entered" from="entrada_bosque" to="." method="_on_entrada_bosque_body_entered"]

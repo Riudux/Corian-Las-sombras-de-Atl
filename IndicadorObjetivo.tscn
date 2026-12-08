@@ -27,11 +27,13 @@ margin_right = 90.0
 margin_bottom = -22.0
 grow_vertical = 0
 rect_min_size = Vector2( 190, 0 )
+mouse_filter = 2
 custom_styles/panel = SubResource( 1 )
 
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
 margin_right = 190.0
 margin_bottom = 34.0
+mouse_filter = 2
 custom_constants/margin_right = 10
 custom_constants/margin_top = 10
 custom_constants/margin_left = 10
@@ -42,5 +44,6 @@ margin_left = 10.0
 margin_top = 10.0
 margin_right = 180.0
 margin_bottom = 24.0
+mouse_filter = 2
 align = 1
 autowrap = true

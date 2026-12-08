@@ -2,7 +2,7 @@
 
 [ext_resource path="res://assets/escenarios/templo_ruinas.jpeg" type="Texture" id=1]
 [ext_resource path="res://templo_en_ruinas.gd" type="Script" id=2]
-[ext_resource path="res://Atl.tscn" type="PackedScene" id=3]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=3]
 
 [sub_resource type="RectangleShape2D" id=1]
 extents = Vector2( 198.25, 25 )
@@ -81,6 +81,6 @@ shape = SubResource( 5 )
 
 [node name="player_atl" parent="." instance=ExtResource( 3 )]
 position = Vector2( 544, 514 )
-scale = Vector2( 2, 2 )
+scale = Vector2( 0.5, 0.5 )
 
 [connection signal="body_entered" from="entrada_templo" to="." method="_on_entrada_templo_body_entered"]

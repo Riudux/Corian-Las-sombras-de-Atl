@@ -1,0 +1,50 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Atl: ¡Vaya...! ¿Qué es este lugar? Parece un templo muy antiguo.
+Atl: Creo que la voz de mamá ya se escucha más lejos...
+Atl: Será mejor que permanezca oculto aquí adentro un rato."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡Vaya...! ¿Qué es este lugar? Parece un templo muy antiguo.",
+"translation_key": "¡Vaya...! ¿Qué es este lugar? Parece un templo muy antiguo.",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Creo que la voz de mamá ya se escucha más lejos...",
+"translation_key": "Creo que la voz de mamá ya se escucha más lejos...",
+"type": "dialogue"
+},
+"3": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Será mejor que permanezca oculto aquí adentro un rato.",
+"translation_key": "Será mejor que permanezca oculto aquí adentro un rato.",
+"type": "dialogue"
+}
+}

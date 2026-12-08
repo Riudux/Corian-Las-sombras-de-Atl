@@ -4,15 +4,37 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 8
+resource_version = 9
 syntax_version = 2
 raw_text = "~ start
-Atl: ¿Qué es esto?
-Atl: Este fragmento parece formar parte de la estrella del centro."
+Atl: ¿Qué es esta piedra brillante...?
+Atl: Tiene el dibujo de una estrella... ¡Oye, se está moviendo sola!"
 errors = [  ]
-titles = {"start": "1"}
+titles = {
+"start": "1"
+}
 lines = {
-"0": {"next_id": "1", "text": "start", "type": "title"},
-"1": {"character": "Atl", "character_replacements": [  ], "next_id": "2", "replacements": [  ], "text": "¿Qué es esto?", "translation_key": "¿Qué es esto?", "type": "dialogue"},
-"2": {"character": "Atl", "character_replacements": [  ], "next_id": "", "replacements": [  ], "text": "Este fragmento parece formar parte de la estrella del centro.", "translation_key": "Este fragmento parece formar parte de la estrella del centro.", "type": "dialogue"}
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¿Qué es esta piedra brillante...?",
+"translation_key": "¿Qué es esta piedra brillante...?",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Tiene el dibujo de una estrella... ¡Oye, se está moviendo sola!",
+"translation_key": "Tiene el dibujo de una estrella... ¡Oye, se está moviendo sola!",
+"type": "dialogue"
+}
 }

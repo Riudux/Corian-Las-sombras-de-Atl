@@ -132,7 +132,7 @@ func _configurar_personajes():
 	jugador.set_physics_process(false)
 	jugador.set_process_unhandled_input(false)
 	jugador.position = ATL_POS
-	jugador.scale = Vector2(2.3, 2.3)
+	jugador.scale = Vector2(0.5, 0.5)
 	jugador.z_index = 20
 	anim_atl = jugador.get_node_or_null("Sprite/AnimationPlayer")
 	if anim_atl and anim_atl.has_animation("derecha"):

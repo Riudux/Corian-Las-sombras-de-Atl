@@ -1,0 +1,100 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 2
+syntax_version = 2
+raw_text = "~ start
+Tepache: Oh, eres nuevo. ¿Te perdiste?
+Atl: ...¿Un venado que habla?
+Tepache: No te preocupes. Aquí todos se pierden alguna vez.
+Tepache: Soy Tepache.
+Atl: ¿Dónde estoy? Todo era distinto hace un momento.
+Tepache: Estás en Corian.
+Tepache: Si sigues el camino hacia la izquierda llegarás al pueblo. Puedes caminar por ahí si quieres.
+Tepache: Solo no te metas en problemas..."
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "Oh, eres nuevo. ¿Te perdiste?",
+"translation_key": "Oh, eres nuevo. ¿Te perdiste?",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "...¿Un venado que habla?",
+"translation_key": "...¿Un venado que habla?",
+"type": "dialogue"
+},
+"3": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "No te preocupes. Aquí todos se pierden alguna vez.",
+"translation_key": "No te preocupes. Aquí todos se pierden alguna vez.",
+"type": "dialogue"
+},
+"4": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "5",
+"replacements": [  ],
+"text": "Soy Tepache.",
+"translation_key": "Soy Tepache.",
+"type": "dialogue"
+},
+"5": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "6",
+"replacements": [  ],
+"text": "¿Dónde estoy? Todo era distinto hace un momento.",
+"translation_key": "¿Dónde estoy? Todo era distinto hace un momento.",
+"type": "dialogue"
+},
+"6": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "7",
+"replacements": [  ],
+"text": "Estás en Corian.",
+"translation_key": "Estás en Corian.",
+"type": "dialogue"
+},
+"7": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "8",
+"replacements": [  ],
+"text": "Si sigues el camino hacia la izquierda llegarás al pueblo. Puedes caminar por ahí si quieres.",
+"translation_key": "Si sigues el camino hacia la izquierda llegarás al pueblo. Puedes caminar por ahí si quieres.",
+"type": "dialogue"
+},
+"8": {
+"character": "Tepache",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Solo no te metas en problemas...",
+"translation_key": "Solo no te metas en problemas...",
+"type": "dialogue"
+}
+}

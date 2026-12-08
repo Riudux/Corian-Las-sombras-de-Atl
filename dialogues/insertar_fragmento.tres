@@ -4,15 +4,67 @@
 
 [resource]
 script = ExtResource( 1 )
-resource_version = 8
+resource_version = 9
 syntax_version = 2
 raw_text = "~ start
-Atl: El fragmento encaja aquí.
-Atl: Tal vez esto haga que el templo vuelva a despertar."
+Atl: ¡¿Qué acaba de pasar?! ¡Voló directo al centro como si fuera magia!
+Atl: Espera... apareció algo grabado en la piedra:
+Atl: \"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"
+Atl: Esto me pone nervioso... probablemente mamá ya no esté afuera.
+Atl: Debo salir de aquí ahora mismo."
 errors = [  ]
-titles = {"start": "1"}
+titles = {
+"start": "1"
+}
 lines = {
-"0": {"next_id": "1", "text": "start", "type": "title"},
-"1": {"character": "Atl", "character_replacements": [  ], "next_id": "2", "replacements": [  ], "text": "El fragmento encaja aquí.", "translation_key": "El fragmento encaja aquí.", "type": "dialogue"},
-"2": {"character": "Atl", "character_replacements": [  ], "next_id": "", "replacements": [  ], "text": "Tal vez esto haga que el templo vuelva a despertar.", "translation_key": "Tal vez esto haga que el templo vuelva a despertar.", "type": "dialogue"}
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¡¿Qué acaba de pasar?! ¡Voló directo al centro como si fuera magia!",
+"translation_key": "¡¿Qué acaba de pasar?! ¡Voló directo al centro como si fuera magia!",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Espera... apareció algo grabado en la piedra:",
+"translation_key": "Espera... apareció algo grabado en la piedra:",
+"type": "dialogue"
+},
+"3": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "\"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"",
+"translation_key": "\"Has llegado al corazón de Corian. Aquí cada acción pequeña tiene una gran sombra.\"",
+"type": "dialogue"
+},
+"4": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "5",
+"replacements": [  ],
+"text": "Esto me pone nervioso... probablemente mamá ya no esté afuera.",
+"translation_key": "Esto me pone nervioso... probablemente mamá ya no esté afuera.",
+"type": "dialogue"
+},
+"5": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "Debo salir de aquí ahora mismo.",
+"translation_key": "Debo salir de aquí ahora mismo.",
+"type": "dialogue"
+}
 }

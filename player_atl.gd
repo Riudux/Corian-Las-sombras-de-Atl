@@ -77,5 +77,5 @@ func _physics_process(delta):
 
 
 func reproducir_animacion(nombre):
-	if animacion.current_animation != nombre:
+	if animacion.current_animation != nombre or not animacion.is_playing():
 		animacion.play(nombre)

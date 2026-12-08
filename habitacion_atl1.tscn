@@ -1,7 +1,7 @@
 [gd_scene load_steps=10 format=2]
 
 [ext_resource path="res://assets/escenarios/habitacion_atl.png" type="Texture" id=1]
-[ext_resource path="res://Atl.tscn" type="PackedScene" id=2]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=2]
 [ext_resource path="res://habitacion_atl1.gd" type="Script" id=3]
 [ext_resource path="res://assets/puerta_habitacion_atl1.png" type="Texture" id=4]
 [ext_resource path="res://IndicadorObjetivo.tscn" type="PackedScene" id=5]
@@ -91,15 +91,16 @@ polygon = PoolVector2Array( 383.63, 190.442, 406.274, 273.455, 508.842, 282.001,
 position = Vector2( 0, 2.53122 )
 scale = Vector2( 0.985441, 1.06466 )
 collision_layer = 4
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HabitacionAtl1/dialVentana"]
 position = Vector2( -70.2893, -98.6946 )
-scale = Vector2( 1, 1 )
 shape = SubResource( 10 )
 
 [node name="puerta_habitacion_atl" type="Area2D" parent="HabitacionAtl1"]
 scale = Vector2( 0.985441, 1.06466 )
 collision_layer = 4
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HabitacionAtl1/puerta_habitacion_atl"]
 position = Vector2( -75.6962, 373.804 )
@@ -110,7 +111,6 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PuertaBloqueada"]
 position = Vector2( 503.158, 573.529 )
-scale = Vector2( 1, 1 )
 shape = SubResource( 12 )
 
 [node name="PuertaHabitacionAtl1" type="Sprite" parent="."]
@@ -120,10 +120,6 @@ texture = ExtResource( 4 )
 
 [node name="IndicadorObjetivo" parent="." instance=ExtResource( 5 )]
 position = Vector2( 682.105, 161.765 )
-
-[node name="PuntoPuerta" type="Position2D" parent="."]
-position = Vector2( 691.579, 527.451 )
-scale = Vector2( 1, 1 )
 
 [node name="PuntoVentana" type="Position2D" parent="."]
 position = Vector2( 681.053, 160.784 )

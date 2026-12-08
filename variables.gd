@@ -8,9 +8,12 @@ var comio_tamal: bool = false
 var madre_llamo: bool = false
 var quiere_comer_tamal: bool = false
 var escape_desbloqueado: bool = false
+var dialogo_inicio_visto: bool = false
 var dialogo_cocina_visto: bool = false
 var dialogo_reclamo_visto: bool = false
 var tentacion_tamal_vista: bool = false
+var dialogo_interior_templo_visto: bool = false
+var dialogo_templo_soleado_visto: bool = false
 var tiene_fragmento_templo: bool = false
 var fragmento_incrustado: bool = false
 
@@ -31,6 +34,11 @@ var ultimo_minijuego: String = ""
 var hud_layer: CanvasLayer
 var fondo_contador: ColorRect
 var label_fragmentos: Label
+var panel_mision: PanelContainer
+var label_mision_titulo: Label
+var label_mision: Label
+var mision_actual: String = ""
+var _tween_mision
 
 
 func _ready():
@@ -44,6 +52,7 @@ func _ready():
 	fondo_contador.rect_position = Vector2(760, 18)
 	fondo_contador.rect_size = Vector2(240, 36)
 	fondo_contador.color = Color(0, 0, 0, 0.45)
+	fondo_contador.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_layer.add_child(fondo_contador)
 
 	label_fragmentos = Label.new()
@@ -51,8 +60,127 @@ func _ready():
 	label_fragmentos.rect_size = Vector2(240, 36)
 	label_fragmentos.align = Label.ALIGN_CENTER
 	label_fragmentos.valign = Label.VALIGN_CENTER
+	label_fragmentos.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label_fragmentos.add_color_override("font_color", Color(1, 1, 1))
 	hud_layer.add_child(label_fragmentos)
+
+	_construir_burbuja_mision()
+
+
+func _construir_burbuja_mision():
+	panel_mision = PanelContainer.new()
+	panel_mision.rect_position = Vector2(18, 18)
+	panel_mision.rect_min_size = Vector2(220, 0)
+	panel_mision.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_mision.visible = false
+
+	var estilo = StyleBoxFlat.new()
+	estilo.bg_color = Color(0.08, 0.10, 0.14, 0.72)
+	estilo.border_color = Color(0.95, 0.85, 0.55, 0.75)
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(14)
+	estilo.content_margin_left = 14
+	estilo.content_margin_right = 16
+	estilo.content_margin_top = 8
+	estilo.content_margin_bottom = 8
+	panel_mision.add_stylebox_override("panel", estilo)
+	hud_layer.add_child(panel_mision)
+
+	var vbox = VBoxContainer.new()
+	vbox.add_constant_override("separation", 2)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_mision.add_child(vbox)
+
+	label_mision_titulo = Label.new()
+	label_mision_titulo.text = "Misión"
+	label_mision_titulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label_mision_titulo.add_color_override("font_color", Color(0.98, 0.86, 0.48))
+	vbox.add_child(label_mision_titulo)
+
+	label_mision = Label.new()
+	label_mision.rect_min_size = Vector2(190, 0)
+	label_mision.autowrap = true
+	label_mision.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label_mision.add_color_override("font_color", Color(1, 1, 1))
+	vbox.add_child(label_mision)
+
+
+func _obtener_escena_actual() -> String:
+	var escena = get_tree().current_scene
+	if not escena:
+		return ""
+	if escena.filename != "":
+		return escena.filename.get_file().get_basename().to_lower()
+	return escena.name.to_lower()
+
+
+func _obtener_mision_por_estado(escena_id: String) -> String:
+	if escena_id == "" or "menu" in escena_id or "minijuego" in escena_id or "perdiste" in escena_id or "example" in escena_id:
+		return ""
+
+	if escena_id in ["habitacion_atl1", "sala_atl1", "cocina_atl1"]:
+		if not dialogo_inicio_visto and escena_id == "habitacion_atl1":
+			return ""
+		if not comio_tamal:
+			if dialogo_cocina_visto and escena_id == "cocina_atl1":
+				return "Cuida los tamales..."
+			return "Ve a la cocina"
+		if not escape_desbloqueado:
+			return "Vuelve a tu habitación"
+		if escena_id == "habitacion_atl1":
+			return "Busca cómo salir"
+		return "Escapa de casa"
+
+	if escena_id in ["parte_trasera", "bosque"]:
+		return "Aléjate hacia el bosque"
+
+	if escena_id == "templo_en_ruinas":
+		return "Refúgiate en el templo"
+
+	if escena_id == "interior_templo":
+		if not dialogo_interior_templo_visto:
+			return ""
+		if fragmento_incrustado:
+			return "Sal del templo"
+		return "Explora el interior del templo"
+
+	if escena_id == "templo_en_ruinas_soleado":
+		if not dialogo_templo_soleado_visto:
+			return ""
+		if not hablo_con_tepache:
+			return "Habla con el venado"
+		if fragmentos_obtenidos < 3:
+			return "Explora el pueblo"
+		return "Regresa al templo con los fragmentos"
+
+	if escena_id in ["pueblo", "fruteria", "interior_templo_final"]:
+		if fragmentos_colocados >= 3:
+			return ""
+		if fragmentos_obtenidos < 3:
+			return "Explora el pueblo"
+		return "Regresa al templo con los fragmentos"
+
+	return ""
+
+
+func _actualizar_burbuja_mision(escena_id: String):
+	var texto_mision = _obtener_mision_por_estado(escena_id)
+	if texto_mision == "":
+		panel_mision.visible = false
+		mision_actual = ""
+		return
+
+	if texto_mision != mision_actual:
+		mision_actual = texto_mision
+		label_mision.text = texto_mision
+		panel_mision.visible = true
+		if _tween_mision and _tween_mision.is_valid():
+			_tween_mision.kill()
+		panel_mision.modulate.a = 0.0
+		_tween_mision = get_tree().create_tween()
+		_tween_mision.tween_property(panel_mision, "modulate:a", 1.0, 0.25)
+	elif not panel_mision.visible:
+		panel_mision.visible = true
 
 
 func _process(_delta):
@@ -61,16 +189,16 @@ func _process(_delta):
 	if ganados > fragmentos_obtenidos:
 		fragmentos_obtenidos = ganados
 
+	var escena_id = _obtener_escena_actual()
+
 	# Oculta el contador únicamente en el menú de inicio
-	var ocultar = false
-	if get_tree().current_scene:
-		var nombre_escena = get_tree().current_scene.name.to_lower()
-		if "menu" in nombre_escena:
-			ocultar = true
+	var ocultar = "menu" in escena_id
 
 	fondo_contador.visible = not ocultar
 	label_fragmentos.visible = not ocultar
 	label_fragmentos.text = "Fragmentos: %d / 3" % fragmentos_obtenidos
+
+	_actualizar_burbuja_mision(escena_id)
 
 
 func reiniciar_partida():
@@ -81,9 +209,12 @@ func reiniciar_partida():
 	madre_llamo = false
 	quiere_comer_tamal = false
 	escape_desbloqueado = false
+	dialogo_inicio_visto = false
 	dialogo_cocina_visto = false
 	dialogo_reclamo_visto = false
 	tentacion_tamal_vista = false
+	dialogo_interior_templo_visto = false
+	dialogo_templo_soleado_visto = false
 	tiene_fragmento_templo = false
 	fragmento_incrustado = false
 	fragmentos_obtenidos = 0

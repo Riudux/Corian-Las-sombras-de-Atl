@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=2]
 
 [ext_resource path="res://assets/escenarios/bosque.jpeg" type="Texture" id=1]
-[ext_resource path="res://Atl.tscn" type="PackedScene" id=2]
+[ext_resource path="res://player_atl.tscn" type="PackedScene" id=2]
 [ext_resource path="res://bosque.gd" type="Script" id=3]
 
 [sub_resource type="RectangleShape2D" id=2]
@@ -40,11 +40,11 @@ shape = SubResource( 2 )
 collision_mask = 2
 
 [node name="colision_entrada_templo_en_ruinas" type="CollisionShape2D" parent="entrada_templo_en_ruinas"]
-position = Vector2( 524, -30.25 )
+position = Vector2( 524, 22.75 )
 shape = SubResource( 1 )
 
 [node name="player_atl" parent="." instance=ExtResource( 2 )]
 position = Vector2( 520, 563 )
-scale = Vector2( 2, 2 )
+scale = Vector2( 0.5, 0.5 )
 
 [connection signal="body_entered" from="entrada_templo_en_ruinas" to="." method="_on_entrada_templo_en_ruinas_body_entered"]

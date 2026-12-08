@@ -1,0 +1,60 @@
+[gd_resource type="Resource" load_steps=2 format=2]
+
+[ext_resource path="res://addons/dialogue_manager/dialogue_resource.gd" type="Script" id=1]
+
+[resource]
+script = ExtResource( 1 )
+resource_version = 1
+syntax_version = 2
+raw_text = "~ start
+Atl: ¿Qué... qué pasó aquí?!
+Atl: Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!
+Atl: El templo ya no está en ruinas, y los árboles se ven enormes...
+Atl: ¿Dónde estoy? Espera... ¿ese venado me está mirando?"
+errors = [  ]
+titles = {
+"start": "1"
+}
+lines = {
+"0": {
+"next_id": "1",
+"text": "start",
+"type": "title"
+},
+"1": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "2",
+"replacements": [  ],
+"text": "¿Qué... qué pasó aquí?!",
+"translation_key": "¿Qué... qué pasó aquí?!",
+"type": "dialogue"
+},
+"2": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "3",
+"replacements": [  ],
+"text": "Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!",
+"translation_key": "Hace un momento estaba lloviendo y todo estaba oscuro... ¡y ahora brilla el sol!",
+"type": "dialogue"
+},
+"3": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "4",
+"replacements": [  ],
+"text": "El templo ya no está en ruinas, y los árboles se ven enormes...",
+"translation_key": "El templo ya no está en ruinas, y los árboles se ven enormes...",
+"type": "dialogue"
+},
+"4": {
+"character": "Atl",
+"character_replacements": [  ],
+"next_id": "",
+"replacements": [  ],
+"text": "¿Dónde estoy? Espera... ¿ese venado me está mirando?",
+"translation_key": "¿Dónde estoy? Espera... ¿ese venado me está mirando?",
+"type": "dialogue"
+}
+}
